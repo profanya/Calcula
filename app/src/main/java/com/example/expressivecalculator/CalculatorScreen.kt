@@ -417,89 +417,95 @@ fun CalculatorScreen(
     val page = pagerState.currentPage
 
     Box(Modifier.fillMaxSize()) {
-        if (isLandscape) {
-            Row(
+                        if (isLandscape) {
+            Box(
                 Modifier
                     .fillMaxSize()
                     .systemBarsPadding()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(8.dp)
             ) {
-                Box(Modifier.weight(0.42f).fillMaxHeight()) {
-                    KeypadGrid(simpleKeys, cols = 4)
-                }
-
-                Column(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(end = 68.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DisplayPanel(
-                        expression = expression,
-                        result = result,
-                        error = error,
-                        onCopy = { copyResult() }
-                    )
+                    Box(Modifier.weight(0.42f).fillMaxHeight()) {
+                        KeypadGrid(simpleKeys, cols = 4)
+                    }
 
-                    Box(Modifier.fillMaxWidth().weight(1f)) {
-                        when (page) {
-                            0 -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(
-                                        s.appName,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = cs.primary
-                                    )
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        DisplayPanel(
+                            expression = expression,
+                            result = result,
+                            error = error,
+                            onCopy = { copyResult() }
+                        )
+
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
+                            when (page) {
+                                0 -> {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            s.appName,
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = cs.primary
+                                        )
+                                    }
                                 }
+                                1 -> KeypadGrid(functionKeys, cols = 5)
+                                2 -> HistoryPanel(
+                                    history = history,
+                                    onPick = { item ->
+                                        expression = item.expression
+                                        result = item.result
+                                        goTo(0)
+                                    },
+                                    onDelete = { item ->
+                                        history = history.filterNot { it == item }
+                                    },
+                                    onClear = {
+                                        history = emptyList()
+                                        scope.launch { snackbar.showSnackbar(s.clearHistory) }
+                                    }
+                                )
+                                3 -> MemoryPanel(
+                                    memory = memory,
+                                    ans = ans,
+                                    degreeMode = degreeMode,
+                                    onToggleDegree = { degreeMode = !degreeMode },
+                                    onMemoryAdd = { memoryAdd() },
+                                    onMemorySub = { memorySub() },
+                                    onMemoryClear = { memoryClear() },
+                                    onMemoryRecall = { memoryRecall(); goTo(0) },
+                                    onInsert = { token -> append(token); goTo(0) }
+                                )
+                                4 -> SettingsPanel(
+                                    themeIndex = themeIndex,
+                                    onThemeSelect = onThemeSelect,
+                                    degreeMode = degreeMode,
+                                    onToggleDegree = { degreeMode = !degreeMode },
+                                    lang = lang,
+                                    onLangSelect = onLangSelect,
+                                    autoUpdate = autoUpdate,
+                                    onAutoUpdateChange = onAutoUpdateChange,
+                                    beta = beta,
+                                    onBetaChange = onBetaChange,
+                                    checking = checking,
+                                    updateStatus = updateStatus,
+                                    onCheckUpdates = { checkUpdates(true) }
+                                )
                             }
-                            1 -> KeypadGrid(functionKeys, cols = 5)
-                            2 -> HistoryPanel(
-                                history = history,
-                                onPick = { item ->
-                                    expression = item.expression
-                                    result = item.result
-                                    goTo(0)
-                                },
-                                onDelete = { item ->
-                                    history = history.filterNot { it == item }
-                                },
-                                onClear = {
-                                    history = emptyList()
-                                    scope.launch { snackbar.showSnackbar(s.clearHistory) }
-                                }
-                            )
-                            3 -> MemoryPanel(
-                                memory = memory,
-                                ans = ans,
-                                degreeMode = degreeMode,
-                                onToggleDegree = { degreeMode = !degreeMode },
-                                onMemoryAdd = { memoryAdd() },
-                                onMemorySub = { memorySub() },
-                                onMemoryClear = { memoryClear() },
-                                onMemoryRecall = { memoryRecall(); goTo(0) },
-                                onInsert = { token -> append(token); goTo(0) }
-                            )
-                            4 -> SettingsPanel(
-                                themeIndex = themeIndex,
-                                onThemeSelect = onThemeSelect,
-                                degreeMode = degreeMode,
-                                onToggleDegree = { degreeMode = !degreeMode },
-                                lang = lang,
-                                onLangSelect = onLangSelect,
-                                autoUpdate = autoUpdate,
-                                onAutoUpdateChange = onAutoUpdateChange,
-                                beta = beta,
-                                onBetaChange = onBetaChange,
-                                checking = checking,
-                                updateStatus = updateStatus,
-                                onCheckUpdates = { checkUpdates(true) }
-                            )
                         }
                     }
                 }
 
                 FloatingVerticalBar(
-                    modifier = Modifier.fillMaxHeight(),
+                    modifier = Modifier.align(Alignment.CenterEnd),
                     items = navItems,
                     pagerState = pagerState,
                     onSelect = { idx -> goTo(idx) }
@@ -1397,4 +1403,6 @@ object ExpressionEvaluator {
         }
     }
 }
+
+
 

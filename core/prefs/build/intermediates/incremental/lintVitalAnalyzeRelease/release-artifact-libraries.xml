@@ -1,9 +1,9 @@
 <libraries>
   <library
       name=":@@:core:model::release"
-      jars="D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out\jars\libs\R.jar"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\ae872f3b9e882f1a5ab0eea8cfa50887\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\ae872f3b9e882f1a5ab0eea8cfa50887\transformed\out\jars\libs\R.jar"
       resolved="ExpressiveCalculator.core:model:unspecified"
-      folder="D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\ae872f3b9e882f1a5ab0eea8cfa50887\transformed\out"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
