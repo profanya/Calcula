@@ -14,3 +14,8 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ExpressiveCalculator"
 include(":app")
+include(":core:model")
+include(":core:prefs")
+include(":core:updater")
+include(":core:native")
+include(":feature:car")

@@ -66,8 +66,6 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-data class HistoryItem(val expression: String, val result: String)
-
 private val historySaver = listSaver<List<HistoryItem>, String>(
     save = { list -> list.map { "${it.expression}\u0001${it.result}" } },
     restore = { list ->
@@ -292,7 +290,7 @@ fun CalculatorScreen(
             val rel = res.release
             if (!res.ok) {
                 if (manual) updateStatus = s.checkError
-            } else if (rel == null || !UpdateChecker.isNewer(rel.version, BuildConfig.VERSION_NAME)) {
+            } else if (rel == null || !UpdateChecker.isNewer(rel.version, AppInfo.VERSION)) {
                 if (manual) updateStatus = s.upToDate
             } else {
                 updateStatus = s.updateAvailable.format(rel.version)
@@ -1128,7 +1126,7 @@ private fun SettingsPanel(
                     color = cs.primary
                 )
                 Text(
-                    s.versionLabel.format(BuildConfig.VERSION_NAME),
+                    s.versionLabel.format(AppInfo.VERSION),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant
                 )
@@ -1399,3 +1397,4 @@ object ExpressionEvaluator {
         }
     }
 }
+

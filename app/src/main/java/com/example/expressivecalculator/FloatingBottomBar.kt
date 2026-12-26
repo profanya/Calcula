@@ -1,3 +1,4 @@
+@file:Suppress("UNNECESSARY_SAFE_CALL")
 package com.example.expressivecalculator
 
 import androidx.compose.animation.animateColorAsState

@@ -1,7 +1,7 @@
-lib/armeabi-v7a\libcalc.so->Project
-lib/arm64-v8a\libcalc.so->Project
-lib/x86\libcalc.so->Project
-lib/x86_64\libcalc.so->Project
+lib/arm64-v8a/libcalc.so->project ':core:native'
+lib/armeabi-v7a/libcalc.so->project ':core:native'
+lib/x86/libcalc.so->project ':core:native'
+lib/x86_64/libcalc.so->project ':core:native'
 lib/arm64-v8a/libandroidx.graphics.path.so->androidx.graphics:graphics-path:1.1.0
 lib/armeabi-v7a/libandroidx.graphics.path.so->androidx.graphics:graphics-path:1.1.0
 lib/x86/libandroidx.graphics.path.so->androidx.graphics:graphics-path:1.1.0
