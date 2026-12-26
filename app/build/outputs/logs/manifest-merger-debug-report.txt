@@ -125,7 +125,7 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] D:\gradle-cache\caches\9.9.
 	android:supportsRtl
 		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:15:9-35
 	android:label
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:12:9-33
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:12:9-41
 	android:hardwareAccelerated
 		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:19:9-43
 	android:appCategory
@@ -408,7 +408,7 @@ ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transfo
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:24:9-44
 	android:name
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:23:9-81
-permission#com.example.expressivecalculator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+permission#com.example.expressivecalculator.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:22:5-24:47
 	android:protectionLevel
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:24:9-44
@@ -418,7 +418,7 @@ uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:26:22-94
-uses-permission#com.example.expressivecalculator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission#com.example.expressivecalculator.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:26:22-94

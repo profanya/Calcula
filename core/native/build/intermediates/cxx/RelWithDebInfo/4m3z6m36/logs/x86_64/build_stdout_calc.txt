@@ -1,0 +1,3 @@
+ninja: Entering directory `C:\Users\ProFan\ExpressiveCalculator\core\native\.cxx\RelWithDebInfo\4m3z6m36\x86_64'
+[1/2] Building CXX object CMakeFiles/calc.dir/native-lib.cpp.o
+[2/2] Linking CXX shared library C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\cxx\RelWithDebInfo\4m3z6m36\obj\x86_64\libcalc.so

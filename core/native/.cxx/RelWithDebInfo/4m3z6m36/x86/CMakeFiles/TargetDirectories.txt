@@ -1,0 +1,3 @@
+C:/Users/ProFan/ExpressiveCalculator/core/native/.cxx/RelWithDebInfo/4m3z6m36/x86/CMakeFiles/calc.dir
+C:/Users/ProFan/ExpressiveCalculator/core/native/.cxx/RelWithDebInfo/4m3z6m36/x86/CMakeFiles/edit_cache.dir
+C:/Users/ProFan/ExpressiveCalculator/core/native/.cxx/RelWithDebInfo/4m3z6m36/x86/CMakeFiles/rebuild_cache.dir

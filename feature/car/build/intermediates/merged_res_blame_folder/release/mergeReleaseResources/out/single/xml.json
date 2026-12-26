@@ -1,0 +1,6 @@
+[
+    {
+        "merged": "com.example.expressivecalculator.feature.car-release-2:/xml/automotive_app_desc.xml",
+        "source": "com.example.expressivecalculator.feature.car-main-3:/xml/automotive_app_desc.xml"
+    }
+]

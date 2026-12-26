@@ -1,0 +1,6 @@
+[
+    {
+        "merged": "com.example.expressivecalculator.feature.car-release-2:/drawable-v21/notification_action_background.xml",
+        "source": "com.example.expressivecalculator.feature.car-core-1.7.0-7:/drawable-v21/notification_action_background.xml"
+    }
+]

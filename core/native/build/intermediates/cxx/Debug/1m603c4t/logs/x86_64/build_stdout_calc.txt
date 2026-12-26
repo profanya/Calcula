@@ -1,3 +1,2 @@
 ninja: Entering directory `C:\Users\ProFan\ExpressiveCalculator\core\native\.cxx\Debug\1m603c4t\x86_64'
-[1/2] Building CXX object CMakeFiles/calc.dir/native-lib.cpp.o
-[2/2] Linking CXX shared library C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\cxx\Debug\1m603c4t\obj\x86_64\libcalc.so
+ninja: no work to do.

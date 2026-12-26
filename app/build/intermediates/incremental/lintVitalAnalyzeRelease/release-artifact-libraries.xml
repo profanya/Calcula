@@ -1,9 +1,10 @@
 <libraries>
   <library
-      name="androidx.car.app:app-projected:1.9.0-alpha03@aar"
-      jars="D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\jars\classes.jar"
-      resolved="androidx.car.app:app-projected:1.9.0-alpha03"
-      folder="D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03"
+      name=":@@:core:model::release"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out\jars\libs\R.jar"
+      resolved="ExpressiveCalculator.core:model:unspecified"
+      partialResultsDir="C:\Users\ProFan\ExpressiveCalculator\core\model\build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\c03317224e328d1dff2c6331f2900b5d\transformed\out"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -13,10 +14,11 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.car.app:app:1.9.0-alpha03@aar"
-      jars="D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\jars\classes.jar"
-      resolved="androidx.car.app:app:1.9.0-alpha03"
-      folder="D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03"
+      name=":@@:core:prefs::release"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\e20007f5592bde180fb795e1527937e5\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\e20007f5592bde180fb795e1527937e5\transformed\out\jars\libs\R.jar"
+      resolved="ExpressiveCalculator.core:prefs:unspecified"
+      partialResultsDir="C:\Users\ProFan\ExpressiveCalculator\core\prefs\build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\e20007f5592bde180fb795e1527937e5\transformed\out"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -26,10 +28,39 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.activity:activity-ktx:1.10.0@aar"
-      jars="D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0\jars\classes.jar"
-      resolved="androidx.activity:activity-ktx:1.10.0"
-      folder="D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0"
+      name=":@@:core:updater::release"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\eb2a2dbdd567950ab1f63970557e4304\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\eb2a2dbdd567950ab1f63970557e4304\transformed\out\jars\libs\R.jar"
+      resolved="ExpressiveCalculator.core:updater:unspecified"
+      partialResultsDir="C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\eb2a2dbdd567950ab1f63970557e4304\transformed\out"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name=":@@:core:native::release"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\0e2e409b1ffdf016b5e77d6d5eab4439\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\0e2e409b1ffdf016b5e77d6d5eab4439\transformed\out\jars\libs\R.jar"
+      resolved="ExpressiveCalculator.core:native:unspecified"
+      partialResultsDir="C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\0e2e409b1ffdf016b5e77d6d5eab4439\transformed\out"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name=":@@:feature:car::release"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\08d316fe174a06c53ad85a5cf9938c8c\transformed\out\jars\classes.jar;D:\gradle-cache\caches\9.9.3\transforms\08d316fe174a06c53ad85a5cf9938c8c\transformed\out\jars\libs\R.jar"
+      resolved="ExpressiveCalculator.feature:car:unspecified"
+      partialResultsDir="C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\lint_vital_partial_results\release\lintVitalAnalyzeRelease\out"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\08d316fe174a06c53ad85a5cf9938c8c\transformed\out"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -43,6 +74,19 @@
       jars="D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\jars\classes.jar"
       resolved="androidx.activity:activity:1.10.0"
       folder="D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.activity:activity-ktx:1.10.0@aar"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0\jars\classes.jar"
+      resolved="androidx.activity:activity-ktx:1.10.0"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -330,10 +374,6 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.lifecycle:lifecycle-common-java8:2.10.0@jar"
-      jars="D:\gradle-cache\caches\modules-2\files-2.1\androidx.lifecycle\lifecycle-common-java8\2.10.0\86a8e6b9d0ba0c964fdc7223a38b6ce74bcb24dd\lifecycle-common-java8-2.10.0.jar"
-      resolved="androidx.lifecycle:lifecycle-common-java8:2.10.0"/>
-  <library
       name="androidx.lifecycle:lifecycle-runtime-compose-android:2.10.0@aar"
       jars="D:\gradle-cache\caches\9.9.3\transforms\4de249442418b1fa76669c8de7fdcc31\transformed\lifecycle-runtime-compose\jars\classes.jar"
       resolved="androidx.lifecycle:lifecycle-runtime-compose-android:2.10.0"
@@ -538,14 +578,40 @@
       jars="D:\gradle-cache\caches\modules-2\files-2.1\org.jetbrains\annotations\23.0.0\8cc20c07506ec18e0834947b84a864bfc094484e\annotations-23.0.0.jar"
       resolved="org.jetbrains:annotations:23.0.0"/>
   <library
-      name="org.jspecify:jspecify:1.0.0@jar"
-      jars="D:\gradle-cache\caches\modules-2\files-2.1\org.jspecify\jspecify\1.0.0\7425a601c1c7ec76645a78d22b8c6a627edee507\jspecify-1.0.0.jar"
-      resolved="org.jspecify:jspecify:1.0.0"/>
-  <library
       name="androidx.graphics:graphics-shapes-android:1.1.0@aar"
       jars="D:\gradle-cache\caches\9.9.3\transforms\f9258f7fc943f8e1bb54026aec7d51ba\transformed\graphics-shapes\jars\classes.jar"
       resolved="androidx.graphics:graphics-shapes-android:1.1.0"
       folder="D:\gradle-cache\caches\9.9.3\transforms\f9258f7fc943f8e1bb54026aec7d51ba\transformed\graphics-shapes"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="org.jspecify:jspecify:1.0.0@jar"
+      jars="D:\gradle-cache\caches\modules-2\files-2.1\org.jspecify\jspecify\1.0.0\7425a601c1c7ec76645a78d22b8c6a627edee507\jspecify-1.0.0.jar"
+      resolved="org.jspecify:jspecify:1.0.0"/>
+  <library
+      name="androidx.car.app:app-projected:1.9.0-alpha03@aar"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\jars\classes.jar"
+      resolved="androidx.car.app:app-projected:1.9.0-alpha03"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.car.app:app:1.9.0-alpha03@aar"
+      jars="D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\jars\classes.jar"
+      resolved="androidx.car.app:app:1.9.0-alpha03"
+      folder="D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -710,6 +776,10 @@
       symbolFile="R.txt"
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
+  <library
+      name="androidx.lifecycle:lifecycle-common-java8:2.10.0@jar"
+      jars="D:\gradle-cache\caches\modules-2\files-2.1\androidx.lifecycle\lifecycle-common-java8\2.10.0\86a8e6b9d0ba0c964fdc7223a38b6ce74bcb24dd\lifecycle-common-java8-2.10.0.jar"
+      resolved="androidx.lifecycle:lifecycle-common-java8:2.10.0"/>
   <library
       name="androidx.collection:collection-ktx:1.7.0@jar"
       jars="D:\gradle-cache\caches\modules-2\files-2.1\androidx.collection\collection-ktx\1.7.0\2286a2c97d6ae418af178c52b7b4a30544c351ab\collection-ktx-1.7.0.jar"

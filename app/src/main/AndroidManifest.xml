@@ -9,7 +9,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application
-        android:label="Калькула"
+        android:label="@string/app_name"
         android:icon="@drawable/ic_calculator"
         android:roundIcon="@drawable/ic_calculator"
         android:supportsRtl="true"

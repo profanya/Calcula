@@ -24,7 +24,7 @@
       classOutputs="build\intermediates\javac\release\compileReleaseJavaWithJavac\classes;build\intermediates\built_in_kotlinc\release\compileReleaseKotlin\classes;build\intermediates\compile_r_class_jar\release\generateReleaseRFile\R.jar"
       type="MAIN"
       applicationId="com.example.expressivecalculator"
-      generatedSourceFolders="build\generated\ap_generated_sources\release\out"
+      generatedSourceFolders="build\generated\ap_generated_sources\release\out;build\generated\source\buildConfig\release"
       desugaredMethodsFiles="D:\gradle-cache\caches\9.9.3\transforms\9e7e2d88f6499a9e7b76f1754bc40a4d\transformed\D8BackportedDesugaredMethods.txt">
   </artifact>
 </variant>

@@ -1763,9 +1763,9 @@ library_dependencies {
   library_dep_index: 41
   library_dep_index: 0
   library_dep_index: 20
-  library_dep_index: 4
   library_dep_index: 61
   library_dep_index: 0
+  library_dep_index: 4
 }
 library_dependencies {
   library_index: 63
@@ -2119,12 +2119,12 @@ library_dependencies {
 module_dependencies {
   module_name: "base"
   dependency_index: 0
-  dependency_index: 3
-  dependency_index: 100
   dependency_index: 7
   dependency_index: 62
   dependency_index: 101
   dependency_index: 107
+  dependency_index: 3
+  dependency_index: 100
 }
 repositories {
   maven_repo {

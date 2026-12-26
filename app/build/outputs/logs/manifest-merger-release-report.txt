@@ -1,11 +1,17 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-46:12
-INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-46:12
-INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-46:12
-INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-46:12
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:1-53:12
+MERGED from [:core:prefs] C:\Users\ProFan\ExpressiveCalculator\core\prefs\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:2:1-7:12
+MERGED from [:core:model] C:\Users\ProFan\ExpressiveCalculator\core\model\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:2:1-7:12
+MERGED from [:core:updater] C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:2:1-7:12
+MERGED from [:core:native] C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:2:1-7:12
+MERGED from [:feature:car] C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.car.app:app-projected:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\AndroidManifest.xml:17:1-37:12
 MERGED from [androidx.car.app:app:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\AndroidManifest.xml:17:1-41:12
+MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.compose.material3:material3-ripple-android:1.6.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\ee3d6d38a2e128965759ec31600abd14\transformed\material3-ripple\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.compose.material3:material3-android:1.6.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\2082f60b31a859d14e84b6ddc5939157\transformed\material3\AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.compose.material:material-ripple-android:1.13.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\00613d288b7bc8a149aa205fd0d4545a\transformed\material-ripple\AndroidManifest.xml:2:1-7:12
@@ -48,7 +54,6 @@ MERGED from [androidx.compose.runtime:runtime-saveable-android:1.14.0-alpha03] D
 MERGED from [androidx.savedstate:savedstate-compose-android:1.6.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\20832e1594a7d28415e1760d7006a84c\transformed\savedstate-compose\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.compose.ui:ui-android:1.14.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\41e611f1829a7ee449769ad3fbca31d8\transformed\ui\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.activity:activity-ktx:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0\AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.activity:activity-compose:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\3a1ff0e70e4afaafc9cac5dd23dda0d9\transformed\activity-compose-1.10.0\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.annotation:annotation-experimental:1.4.1] D:\gradle-cache\caches\9.9.3\transforms\413111b766ad25162e197abd09b82484\transformed\annotation-experimental-1.4.1\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] D:\gradle-cache\caches\9.9.3\transforms\7355d1f1c5362c64fd54d7e2697c0022\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:17:1-27:12
@@ -66,27 +71,35 @@ MERGED from [androidx.interpolator:interpolator:1.0.0] D:\gradle-cache\caches\9.
 		INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml
 	xmlns:android
 		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:4:5-67
+	android:name
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:4:22-64
+uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:5:5-83
+	android:name
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:5:22-80
 uses-feature#android.hardware.type.watch
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:4:5-89
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:7:5-89
 	android:required
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:4:62-86
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:7:62-86
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:4:19-61
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:7:19-61
 uses-feature#android.hardware.touchscreen
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:5:5-90
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:8:5-90
 	android:required
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:5:63-87
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:8:63-87
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:5:19-62
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:8:19-62
 uses-feature#android.software.leanback
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:6:5-87
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:9:5-87
 	android:required
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:6:60-84
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:9:60-84
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:6:19-59
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:9:19-59
 application
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:8:5-45:19
-INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:8:5-45:19
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:11:5-52:19
+INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:11:5-52:19
 MERGED from [androidx.car.app:app-projected:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\AndroidManifest.xml:23:5-35:19
 MERGED from [androidx.car.app:app-projected:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\AndroidManifest.xml:23:5-35:19
 MERGED from [androidx.car.app:app:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\AndroidManifest.xml:30:5-39:19
@@ -110,77 +123,95 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] D:\gradle-cache\caches\9.9.
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.20.0-rc01] D:\gradle-cache\caches\9.9.3\transforms\b577be6cb1b990ba7efd7958b10cc543\transformed\core-1.20.0-rc01\AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:12:9-35
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:15:9-35
 	android:label
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:9:9-33
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:12:9-41
 	android:hardwareAccelerated
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:16:9-43
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:19:9-43
 	android:appCategory
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:15:9-43
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:18:9-43
 	android:resizeableActivity
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:13:9-42
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:16:9-42
 	android:roundIcon
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:11:9-52
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:14:9-52
 	android:icon
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:10:9-47
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:13:9-47
 	android:theme
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:17:9-66
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:20:9-66
 	android:enableOnBackInvokedCallback
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:14:9-51
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:17:9-51
 meta-data#com.google.android.wearable.standalone
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:19:9-21:36
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:22:9-24:36
 	android:value
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:21:13-33
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:24:13-33
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:20:13-66
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:23:13-66
 meta-data#com.google.android.gms.car.application
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:23:9-25:59
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:26:9-28:59
 	android:resource
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:25:13-56
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:28:13-56
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:24:13-66
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:27:13-66
 activity#com.example.expressivecalculator.MainActivity
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:27:9-35:20
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:30:9-38:20
 	android:exported
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:29:13-36
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:32:13-36
 	android:configChanges
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:30:13-121
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:33:13-121
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:28:13-41
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:31:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:31:13-34:29
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:34:13-37:29
 action#android.intent.action.MAIN
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:32:17-69
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:35:17-69
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:32:25-66
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:35:25-66
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:33:17-77
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:36:17-77
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:33:27-74
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:36:27-74
 service#com.example.expressivecalculator.CalculatorCarAppService
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:37:9-44:19
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:40:9-47:19
 	android:exported
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:39:13-36
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:42:13-36
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:38:13-52
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:41:13-52
 intent-filter#action:name:androidx.car.app.CarAppService+category:name:androidx.car.app.category.PARKED
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:40:13-43:29
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:43:13-46:29
 action#androidx.car.app.CarAppService
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:41:17-73
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:44:17-73
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:41:25-70
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:44:25-70
 category#androidx.car.app.category.PARKED
-ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:42:17-77
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:45:17-77
 	android:name
-		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:42:27-74
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:45:27-74
+receiver#com.example.expressivecalculator.InstallResultReceiver
+ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:49:9-51:40
+	android:exported
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:51:13-37
+	android:name
+		ADDED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml:50:13-50
 uses-sdk
 INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml
 INJECTED from C:\Users\ProFan\ExpressiveCalculator\app\src\main\AndroidManifest.xml
+MERGED from [:core:prefs] C:\Users\ProFan\ExpressiveCalculator\core\prefs\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:prefs] C:\Users\ProFan\ExpressiveCalculator\core\prefs\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:model] C:\Users\ProFan\ExpressiveCalculator\core\model\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:model] C:\Users\ProFan\ExpressiveCalculator\core\model\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:updater] C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:updater] C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:native] C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:core:native] C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:feature:car] C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
+MERGED from [:feature:car] C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\merged_manifest\release\processReleaseManifest\AndroidManifest.xml:5:5-44
 MERGED from [androidx.car.app:app-projected:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\AndroidManifest.xml:21:5-44
 MERGED from [androidx.car.app:app-projected:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\8056887252c7eaad0b388a1287a8fd11\transformed\app-projected-1.9.0-alpha03\AndroidManifest.xml:21:5-44
 MERGED from [androidx.car.app:app:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\AndroidManifest.xml:21:5-44
 MERGED from [androidx.car.app:app:1.9.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\6add4b100c4dfa676a9e3582f0d4f9af\transformed\app-1.9.0-alpha03\AndroidManifest.xml:21:5-44
+MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:20:5-44
 MERGED from [androidx.compose.material3:material3-ripple-android:1.6.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\ee3d6d38a2e128965759ec31600abd14\transformed\material3-ripple\AndroidManifest.xml:5:5-44
 MERGED from [androidx.compose.material3:material3-ripple-android:1.6.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\ee3d6d38a2e128965759ec31600abd14\transformed\material3-ripple\AndroidManifest.xml:5:5-44
 MERGED from [androidx.compose.material3:material3-android:1.6.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\2082f60b31a859d14e84b6ddc5939157\transformed\material3\AndroidManifest.xml:20:5-44
@@ -265,8 +296,6 @@ MERGED from [androidx.compose.ui:ui-android:1.14.0-alpha03] D:\gradle-cache\cach
 MERGED from [androidx.compose.ui:ui-android:1.14.0-alpha03] D:\gradle-cache\caches\9.9.3\transforms\41e611f1829a7ee449769ad3fbca31d8\transformed\ui\AndroidManifest.xml:5:5-44
 MERGED from [androidx.activity:activity-ktx:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0\AndroidManifest.xml:5:5-44
 MERGED from [androidx.activity:activity-ktx:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\76aa269b8e5ff3622291fc4935d16a7c\transformed\activity-ktx-1.10.0\AndroidManifest.xml:5:5-44
-MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:20:5-44
-MERGED from [androidx.activity:activity:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\d5e80f313f8318a7dbe01142bbf7523e\transformed\activity-1.10.0\AndroidManifest.xml:20:5-44
 MERGED from [androidx.activity:activity-compose:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\3a1ff0e70e4afaafc9cac5dd23dda0d9\transformed\activity-compose-1.10.0\AndroidManifest.xml:5:5-44
 MERGED from [androidx.activity:activity-compose:1.10.0] D:\gradle-cache\caches\9.9.3\transforms\3a1ff0e70e4afaafc9cac5dd23dda0d9\transformed\activity-compose-1.10.0\AndroidManifest.xml:5:5-44
 MERGED from [androidx.annotation:annotation-experimental:1.4.1] D:\gradle-cache\caches\9.9.3\transforms\413111b766ad25162e197abd09b82484\transformed\annotation-experimental-1.4.1\AndroidManifest.xml:5:5-44

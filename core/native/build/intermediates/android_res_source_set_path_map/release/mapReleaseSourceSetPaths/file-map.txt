@@ -1,0 +1,9 @@
+com.example.expressivecalculator.core.nativebridge.native-pngs-0 C:\Users\ProFan\ExpressiveCalculator\core\native\build\generated\res\pngs\release
+com.example.expressivecalculator.core.nativebridge.native-updated_navigation_xml-1 C:\Users\ProFan\ExpressiveCalculator\core\native\build\generated\updated_navigation_xml\release
+com.example.expressivecalculator.core.nativebridge.native-mergeReleaseResources-2 C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
+com.example.expressivecalculator.core.nativebridge.native-mergeReleaseResources-3 C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
+com.example.expressivecalculator.core.nativebridge.native-release-4 C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\merged_res\release\mergeReleaseResources
+com.example.expressivecalculator.core.nativebridge.native-release-5 C:\Users\ProFan\ExpressiveCalculator\core\native\build\intermediates\packaged_res\release\packageReleaseResources
+com.example.expressivecalculator.core.nativebridge.native-main-6 C:\Users\ProFan\ExpressiveCalculator\core\native\src\main\res
+com.example.expressivecalculator.core.nativebridge.native-release-7 C:\Users\ProFan\ExpressiveCalculator\core\native\src\release\res
+gradleHome-0 D:\gradle-cache

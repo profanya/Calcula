@@ -1,0 +1,34 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.example.expressivecalculator.feature.car-release-2:/values-sq/values-sq.xml",
+            "map": [
+                {
+                    "source": "D:\\gradle-cache\\caches\\9.9.3\\transforms\\4b040c7d0070f9f64a4badd19b677fea\\transformed\\core-1.7.0\\res\\values-sq\\values-sq.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.example.expressivecalculator.feature.car-mergeReleaseResources-0:/values-sq/values-sq.xml",
+            "map": [
+                {
+                    "source": "D:\\gradle-cache\\caches\\9.9.3\\transforms\\4b040c7d0070f9f64a4badd19b677fea\\transformed\\core-1.7.0\\res\\values-sq\\values-sq.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    }
+                }
+            ]
+        }
+    ]
+}
