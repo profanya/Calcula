@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.example.expressivecalculator.app-release-3:/xml_automotive_app_desc.xml.flat",
+        "source": "com.example.expressivecalculator.app-main-4:/xml/automotive_app_desc.xml"
+    },
+    {
+        "merged": "com.example.expressivecalculator.app-release-3:/drawable_ic_calculator.xml.flat",
+        "source": "com.example.expressivecalculator.app-main-4:/drawable/ic_calculator.xml"
+    }
+]

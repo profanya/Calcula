@@ -1,0 +1,8 @@
+com.example.expressivecalculator.app-pngs-0 C:\Users\ProFan\ExpressiveCalculator\app\build\generated\res\pngs\release
+com.example.expressivecalculator.app-updated_navigation_xml-1 C:\Users\ProFan\ExpressiveCalculator\app\build\generated\updated_navigation_xml\release
+com.example.expressivecalculator.app-packageReleaseResources-2 C:\Users\ProFan\ExpressiveCalculator\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+com.example.expressivecalculator.app-packageReleaseResources-3 C:\Users\ProFan\ExpressiveCalculator\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+com.example.expressivecalculator.app-release-4 C:\Users\ProFan\ExpressiveCalculator\app\build\intermediates\merged_res\release\mergeReleaseResources
+com.example.expressivecalculator.app-main-5 C:\Users\ProFan\ExpressiveCalculator\app\src\main\res
+com.example.expressivecalculator.app-release-6 C:\Users\ProFan\ExpressiveCalculator\app\src\release\res
+gradleHome-0 D:\gradle-cache

@@ -1,0 +1,4 @@
+com.example.expressivecalculator
+drawable ic_calculator
+navigation nav
+xml automotive_app_desc

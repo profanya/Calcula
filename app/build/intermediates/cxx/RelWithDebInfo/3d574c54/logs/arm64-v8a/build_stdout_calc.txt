@@ -1,0 +1,2 @@
+ninja: Entering directory `C:\Users\ProFan\ExpressiveCalculator\app\.cxx\RelWithDebInfo\3d574c54\arm64-v8a'
+ninja: no work to do.
