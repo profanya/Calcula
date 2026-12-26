@@ -3,6 +3,7 @@ package com.example.expressivecalculator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -47,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -54,8 +56,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -111,29 +115,50 @@ private fun rememberPagerDragModifier(
 @Composable
 fun CalculatorScreen(
     themeIndex: Int,
-    onThemeSelect: (Int) -> Unit
+    onThemeSelect: (Int) -> Unit,
+    initialPage: Int = 0,
+    lang: String = "ru",
+    onLangSelect: (String) -> Unit = {},
+    autoUpdate: Boolean = true,
+    onAutoUpdateChange: (Boolean) -> Unit = {},
+    beta: Boolean = false,
+    onBetaChange: (Boolean) -> Unit = {}
 ) {
+    val s = LocalStrings.current
     val haptic = LocalHapticFeedback.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
+        configuration.screenWidthDp > configuration.screenHeightDp
 
     val pageCount = 5
-    val pagerState = rememberPagerState(pageCount = { pageCount })
+    val pagerState = rememberPagerState(
+        initialPage = initialPage.coerceIn(0, pageCount - 1),
+        pageCount = { pageCount }
+    )
 
     var expression by rememberSaveable { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("0") }
-    var history by rememberSaveable(stateSaver = historySaver) { mutableStateOf(listOf<HistoryItem>()) }
+    var history by rememberSaveable(stateSaver = historySaver) {
+        mutableStateOf(CalcPrefs.loadHistory(ctx))
+    }
     var justEvaluated by rememberSaveable { mutableStateOf(false) }
-    var degreeMode by rememberSaveable { mutableStateOf(true) }
+    var degreeMode by rememberSaveable {
+        mutableStateOf(ctx.getSharedPreferences("calc_prefs", Context.MODE_PRIVATE).getBoolean("degree", true))
+    }
     var ans by rememberSaveable { mutableStateOf(0.0) }
     var memory by rememberSaveable { mutableStateOf(0.0) }
     var error by rememberSaveable { mutableStateOf(false) }
 
+    var updateStatus by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
+
     val df = remember { DecimalFormat("0.##########", DecimalFormatSymbols(Locale.US)) }
 
     fun fmt(v: Double): String {
-        if (v.isNaN() || v.isInfinite()) return "Ошибка"
+        if (v.isNaN() || v.isInfinite()) return s.error
         if (v == Math.floor(v) && Math.abs(v) < 1e15) return v.toLong().toString()
         return df.format(v)
     }
@@ -231,7 +256,7 @@ fun CalculatorScreen(
         if (expression.isBlank()) return
         try {
             val v = ExpressionEvaluator.evaluate(expression, degreeMode)
-            if (v.isNaN() || v.isInfinite()) { error = true; result = "Ошибка"; return }
+            if (v.isNaN() || v.isInfinite()) { error = true; result = s.error; return }
             val f = fmt(v)
             result = f
             ans = v
@@ -240,14 +265,14 @@ fun CalculatorScreen(
             justEvaluated = true
         } catch (_: Exception) {
             error = true
-            result = "Ошибка"
+            result = s.error
         }
     }
 
     fun copyResult() {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("result", result))
-        scope.launch { snackbar.showSnackbar("Скопировано: $result") }
+        scope.launch { snackbar.showSnackbar(s.copiedPrefix + result) }
     }
 
     fun currentValue(): Double =
@@ -255,8 +280,38 @@ fun CalculatorScreen(
 
     fun memoryAdd() { val v = currentValue(); memory += v; scope.launch { snackbar.showSnackbar("M+ → ${fmt(memory)}") } }
     fun memorySub() { val v = currentValue(); memory -= v; scope.launch { snackbar.showSnackbar("M- → ${fmt(memory)}") } }
-    fun memoryClear() { memory = 0.0; scope.launch { snackbar.showSnackbar("Память очищена") } }
+    fun memoryClear() { memory = 0.0; scope.launch { snackbar.showSnackbar(s.memoryCleared) } }
     fun memoryRecall() { append(fmt(memory)) }
+
+    fun checkUpdates(manual: Boolean) {
+        if (checking) return
+        checking = true
+        if (manual) updateStatus = null
+        scope.launch {
+            val res = withContext(Dispatchers.IO) { UpdateChecker.fetchLatest(beta) }
+            val rel = res.release
+            if (!res.ok) {
+                if (manual) updateStatus = s.checkError
+            } else if (rel == null || !UpdateChecker.isNewer(rel.version, BuildConfig.VERSION_NAME)) {
+                if (manual) updateStatus = s.upToDate
+            } else {
+                updateStatus = s.updateAvailable.format(rel.version)
+                if (!UpdateChecker.hasInstallPermission(ctx)) {
+                    UpdateChecker.requestInstallPermission(ctx)
+                    updateStatus = s.needInstallPerm
+                } else {
+                    updateStatus = s.downloading
+                    val ok = withContext(Dispatchers.IO) { UpdateChecker.downloadAndInstall(ctx, rel.apkUrl) }
+                    updateStatus = if (ok) s.installing else s.checkError
+                }
+            }
+            checking = false
+        }
+    }
+
+    LaunchedEffect(autoUpdate, beta) {
+        if (autoUpdate) checkUpdates(false)
+    }
 
     val cs = MaterialTheme.colorScheme
     val numC = cs.secondaryContainer; val numT = cs.onSecondaryContainer
@@ -344,6 +399,9 @@ fun CalculatorScreen(
         CalcKey("=", eqC, eqT) { calculate() }
     )
 
+    val simpleLabels = setOf("0","1","2","3","4","5","6","7","8","9",".","AC","⌫","%","÷","×","−","+","±","=")
+    val functionKeys = advancedKeys.filter { it.label !in simpleLabels }
+
     fun goTo(page: Int) {
         val target = page.coerceIn(0, pageCount - 1)
         scope.launch { pagerState.animateScrollToPage(target) }
@@ -351,131 +409,232 @@ fun CalculatorScreen(
 
     val everywhereSwipe = rememberPagerDragModifier(pagerState, pageCount)
     val navItems = listOf(
-        BottomBarItem("simple", "Простой", Icons.Rounded.Calculate),
-        BottomBarItem("scientific", "Научный", Icons.Rounded.Functions),
-        BottomBarItem("history", "История", Icons.Rounded.History),
-        BottomBarItem("memory", "Память", Icons.Rounded.Save),
-        BottomBarItem("settings", "Опции", Icons.Rounded.Settings),
+        BottomBarItem("simple", s.tabSimple, Icons.Rounded.Calculate),
+        BottomBarItem("scientific", s.tabScientific, Icons.Rounded.Functions),
+        BottomBarItem("history", s.tabHistory, Icons.Rounded.History),
+        BottomBarItem("memory", s.tabMemory, Icons.Rounded.Save),
+        BottomBarItem("settings", s.tabSettings, Icons.Rounded.Settings)
     )
 
+    val page = pagerState.currentPage
+
     Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp)
-                .padding(bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Box(
+        if (isLandscape) {
+            Row(
                 Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-                    .then(everywhereSwipe)
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    Modifier.align(Alignment.CenterStart),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(Modifier.weight(0.42f).fillMaxHeight()) {
+                    KeypadGrid(simpleKeys, cols = 4)
+                }
+
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(Icons.Rounded.Calculate, null, tint = cs.primary, modifier = Modifier.size(34.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Калькула",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = cs.primary
+                    DisplayPanel(
+                        expression = expression,
+                        result = result,
+                        error = error,
+                        onCopy = { copyResult() }
                     )
-                    if (memory != 0.0) {
-                        Spacer(Modifier.width(8.dp))
-                        Surface(shape = MaterialTheme.shapes.small, color = cs.tertiary) {
-                            Text(
-                                "M",
-                                Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = cs.onTertiary,
-                                style = MaterialTheme.typography.labelSmall
+
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        when (page) {
+                            0 -> {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        s.appName,
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = cs.primary
+                                    )
+                                }
+                            }
+                            1 -> KeypadGrid(functionKeys, cols = 5)
+                            2 -> HistoryPanel(
+                                history = history,
+                                onPick = { item ->
+                                    expression = item.expression
+                                    result = item.result
+                                    goTo(0)
+                                },
+                                onDelete = { item ->
+                                    history = history.filterNot { it == item }
+                                },
+                                onClear = {
+                                    history = emptyList()
+                                    scope.launch { snackbar.showSnackbar(s.clearHistory) }
+                                }
+                            )
+                            3 -> MemoryPanel(
+                                memory = memory,
+                                ans = ans,
+                                degreeMode = degreeMode,
+                                onToggleDegree = { degreeMode = !degreeMode },
+                                onMemoryAdd = { memoryAdd() },
+                                onMemorySub = { memorySub() },
+                                onMemoryClear = { memoryClear() },
+                                onMemoryRecall = { memoryRecall(); goTo(0) },
+                                onInsert = { token -> append(token); goTo(0) }
+                            )
+                            4 -> SettingsPanel(
+                                themeIndex = themeIndex,
+                                onThemeSelect = onThemeSelect,
+                                degreeMode = degreeMode,
+                                onToggleDegree = { degreeMode = !degreeMode },
+                                lang = lang,
+                                onLangSelect = onLangSelect,
+                                autoUpdate = autoUpdate,
+                                onAutoUpdateChange = onAutoUpdateChange,
+                                beta = beta,
+                                onBetaChange = onBetaChange,
+                                checking = checking,
+                                updateStatus = updateStatus,
+                                onCheckUpdates = { checkUpdates(true) }
                             )
                         }
                     }
                 }
-                if (expression.isNotEmpty()) {
-                    MorphIconButton(
-                        icon = Icons.Rounded.Close,
-                        contentDescription = "Очистить",
-                        container = actC,
-                        content = actT,
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) { clear() }
-                }
+
+                FloatingVerticalBar(
+                    modifier = Modifier.fillMaxHeight(),
+                    items = navItems,
+                    pagerState = pagerState,
+                    onSelect = { idx -> goTo(idx) }
+                )
             }
-
-            DisplayPanel(
-                expression = expression,
-                result = result,
-                error = error,
-                onCopy = { copyResult() },
-                swipeModifier = everywhereSwipe
-            )
-
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    when (page) {
-                        0 -> KeypadGrid(simpleKeys, cols = 4)
-                        1 -> KeypadGrid(advancedKeys, cols = 5)
-                        2 -> HistoryPanel(
-                            history = history,
-                            onPick = { item ->
-                                expression = item.expression
-                                result = item.result
-                                goTo(0)
-                            },
-                            onDelete = { item ->
-                                history = history.filterNot { it == item }
-                            },
-                            onClear = {
-                                history = emptyList()
-                                scope.launch { snackbar.showSnackbar("История очищена") }
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(60.dp)
+                        .then(everywhereSwipe)
+                ) {
+                    Row(
+                        Modifier.align(Alignment.CenterStart),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Calculate, null, tint = cs.primary, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            s.appName,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = cs.primary
+                        )
+                        if (memory != 0.0) {
+                            Spacer(Modifier.width(8.dp))
+                            Surface(shape = MaterialTheme.shapes.small, color = cs.tertiary) {
+                                Text(
+                                    "M",
+                                    Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    color = cs.onTertiary,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
                             }
-                        )
-                        3 -> MemoryPanel(
-                            memory = memory,
-                            ans = ans,
-                            degreeMode = degreeMode,
-                            onToggleDegree = { degreeMode = !degreeMode },
-                            onMemoryAdd = { memoryAdd() },
-                            onMemorySub = { memorySub() },
-                            onMemoryClear = { memoryClear() },
-                            onMemoryRecall = { memoryRecall(); goTo(0) },
-                            onInsert = { token -> append(token); goTo(0) }
-                        )
-                        4 -> SettingsPanel(
-                            themeIndex = themeIndex,
-                            onThemeSelect = onThemeSelect,
-                            degreeMode = degreeMode,
-                            onToggleDegree = { degreeMode = !degreeMode }
-                        )
+                        }
+                    }
+                    if (expression.isNotEmpty()) {
+                        MorphIconButton(
+                            icon = Icons.Rounded.Close,
+                            contentDescription = s.clear,
+                            container = actC,
+                            content = actT,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { clear() }
+                    }
+                }
+
+                DisplayPanel(
+                    expression = expression,
+                    result = result,
+                    error = error,
+                    onCopy = { copyResult() },
+                    swipeModifier = everywhereSwipe
+                )
+
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize()
+                    ) { p ->
+                        when (p) {
+                            0 -> KeypadGrid(simpleKeys, cols = 4)
+                            1 -> KeypadGrid(advancedKeys, cols = 5)
+                            2 -> HistoryPanel(
+                                history = history,
+                                onPick = { item ->
+                                    expression = item.expression
+                                    result = item.result
+                                    goTo(0)
+                                },
+                                onDelete = { item ->
+                                    history = history.filterNot { it == item }
+                                },
+                                onClear = {
+                                    history = emptyList()
+                                    scope.launch { snackbar.showSnackbar(s.clearHistory) }
+                                }
+                            )
+                            3 -> MemoryPanel(
+                                memory = memory,
+                                ans = ans,
+                                degreeMode = degreeMode,
+                                onToggleDegree = { degreeMode = !degreeMode },
+                                onMemoryAdd = { memoryAdd() },
+                                onMemorySub = { memorySub() },
+                                onMemoryClear = { memoryClear() },
+                                onMemoryRecall = { memoryRecall(); goTo(0) },
+                                onInsert = { token -> append(token); goTo(0) }
+                            )
+                            4 -> SettingsPanel(
+                                themeIndex = themeIndex,
+                                onThemeSelect = onThemeSelect,
+                                degreeMode = degreeMode,
+                                onToggleDegree = { degreeMode = !degreeMode },
+                                lang = lang,
+                                onLangSelect = onLangSelect,
+                                autoUpdate = autoUpdate,
+                                onAutoUpdateChange = onAutoUpdateChange,
+                                beta = beta,
+                                onBetaChange = onBetaChange,
+                                checking = checking,
+                                updateStatus = updateStatus,
+                                onCheckUpdates = { checkUpdates(true) }
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        FloatingBottomBar(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding(),
-            items = navItems,
-            pagerState = pagerState,
-            onSelect = { idx -> goTo(idx) }
-        )
+            FloatingBottomBar(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding(),
+                items = navItems,
+                pagerState = pagerState,
+                onSelect = { idx -> goTo(idx) }
+            )
+        }
 
         SnackbarHost(
             snackbar,
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = 104.dp)
+                .padding(bottom = if (isLandscape) 8.dp else 104.dp)
         )
     }
 }
@@ -628,6 +787,7 @@ private fun DisplayPanel(
     onCopy: () -> Unit,
     swipeModifier: Modifier = Modifier
 ) {
+    val s = LocalStrings.current
     Surface(
         Modifier.fillMaxWidth().heightIn(min = 76.dp, max = 108.dp).then(swipeModifier),
         shape = MaterialTheme.shapes.extraLarge,
@@ -639,7 +799,7 @@ private fun DisplayPanel(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                expression.ifEmpty { "Готов к работе" },
+                expression.ifEmpty { s.ready },
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -651,7 +811,7 @@ private fun DisplayPanel(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphIconButton(
                     icon = Icons.Rounded.ContentCopy,
-                    contentDescription = "Копировать",
+                    contentDescription = s.copy,
                     container = MaterialTheme.colorScheme.tertiaryContainer,
                     content = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = onCopy
@@ -680,11 +840,12 @@ private fun HistoryPanel(
     onDelete: (HistoryItem) -> Unit,
     onClear: () -> Unit
 ) {
+    val s = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "История вычислений",
+                s.historyTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = cs.primary,
@@ -693,7 +854,7 @@ private fun HistoryPanel(
             if (history.isNotEmpty()) {
                 MorphIconButton(
                     icon = Icons.Rounded.DeleteSweep,
-                    contentDescription = "Очистить историю",
+                    contentDescription = s.clearHistory,
                     container = cs.errorContainer,
                     content = cs.onErrorContainer,
                     onClick = onClear
@@ -704,7 +865,7 @@ private fun HistoryPanel(
         if (history.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    "История пуста",
+                    s.historyEmpty,
                     style = MaterialTheme.typography.bodyLarge,
                     color = cs.onSurfaceVariant
                 )
@@ -745,7 +906,7 @@ private fun HistoryPanel(
                             }
                             MorphIconButton(
                                 icon = Icons.Rounded.Delete,
-                                contentDescription = "Удалить запись",
+                                contentDescription = s.deleteEntry,
                                 container = cs.surfaceContainerHighest,
                                 content = cs.onSurfaceVariant
                             ) { onDelete(item) }
@@ -769,6 +930,7 @@ private fun MemoryPanel(
     onMemoryRecall: () -> Unit,
     onInsert: (String) -> Unit
 ) {
+    val s = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val df = remember { DecimalFormat("0.##########", DecimalFormatSymbols(Locale.US)) }
 
@@ -782,7 +944,7 @@ private fun MemoryPanel(
             color = cs.surfaceContainerHigh
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("Память (M)", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+                Text(s.memoryTitle, style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     df.format(memory),
@@ -806,7 +968,7 @@ private fun MemoryPanel(
             color = cs.surfaceContainer
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Константы и режим углов", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+                Text(s.constantsTitle, style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MemoryAction(if (degreeMode) "DEG" else "RAD", cs.secondaryContainer, cs.onSecondaryContainer, onToggleDegree, Modifier.weight(1f))
                     MemoryAction("π", cs.secondaryContainer, cs.onSecondaryContainer, { onInsert("π") }, Modifier.weight(1f))
@@ -822,9 +984,9 @@ private fun MemoryPanel(
             color = cs.surfaceContainer
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Поддерживаемые операции", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+                Text(s.supportedOps, style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Text(
-                    "sin, cos, tan, ln, log, √, x², xʸ, 1/x, n!, %, скобки, π, e, ANS, DEG/RAD, память M",
+                    s.supportedOpsBody,
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurface
                 )
@@ -838,8 +1000,18 @@ private fun SettingsPanel(
     themeIndex: Int,
     onThemeSelect: (Int) -> Unit,
     degreeMode: Boolean,
-    onToggleDegree: () -> Unit
+    onToggleDegree: () -> Unit,
+    lang: String,
+    onLangSelect: (String) -> Unit,
+    autoUpdate: Boolean,
+    onAutoUpdateChange: (Boolean) -> Unit,
+    beta: Boolean,
+    onBetaChange: (Boolean) -> Unit,
+    checking: Boolean,
+    updateStatus: String?,
+    onCheckUpdates: () -> Unit
 ) {
+    val s = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -852,7 +1024,7 @@ private fun SettingsPanel(
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Оформление",
+                    s.appearance,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.primary
@@ -865,7 +1037,7 @@ private fun SettingsPanel(
                         row.forEachIndexed { colIndex, theme ->
                             val index = rowIndex * 4 + colIndex
                             val selected = index == themeIndex
-                            val swatch = Color.hsl(theme.hue, 0.55f, 0.65f)
+                            val swatch = if (theme.hue < 0f) Color(0xFF607D8B) else Color.hsl(theme.hue, 0.55f, 0.65f)
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.weight(1f)
@@ -884,7 +1056,7 @@ private fun SettingsPanel(
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    theme.name,
+                                    s.themeNames.getOrElse(index) { "" },
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -903,19 +1075,38 @@ private fun SettingsPanel(
             shape = MaterialTheme.shapes.extraLarge,
             color = cs.surfaceContainer
         ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    s.language,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LangChip(s.langRu, lang == "ru", Modifier.weight(1f)) { onLangSelect("ru") }
+                    LangChip(s.langEn, lang == "en", Modifier.weight(1f)) { onLangSelect("en") }
+                }
+            }
+        }
+
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = cs.surfaceContainer
+        ) {
             Row(
                 Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Режим углов",
+                        s.angleMode,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.primary
                     )
                     Text(
-                        if (degreeMode) "Градусы (DEG)" else "Радианы (RAD)",
+                        if (degreeMode) s.degrees else s.radians,
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant
                     )
@@ -929,19 +1120,125 @@ private fun SettingsPanel(
             shape = MaterialTheme.shapes.extraLarge,
             color = cs.surfaceContainer
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Экосистема Android",
+                    s.updatesTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.primary
                 )
                 Text(
-                    "Калькула адаптирована под телефоны, планшеты, складные устройства, Wear OS и Android Auto. Edge-to-edge, жесты, адаптивные размеры и нативные анимации Material.\nНативный движок: ${NativeBridge.version()}",
+                    s.versionLabel.format(BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant
+                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.autoUpdate, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                        Text(s.autoUpdateDesc, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                    Switch(checked = autoUpdate, onCheckedChange = onAutoUpdateChange)
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.beta, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                        Text(s.betaDesc, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                    Switch(checked = beta, onCheckedChange = onBetaChange)
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onCheckUpdates,
+                        enabled = !checking,
+                        shape = RoundedCornerShape(percent = 50)
+                    ) {
+                        if (checking) {
+                            CircularProgressIndicator(
+                                Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = cs.onPrimary
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(s.checkUpdates)
+                    }
+                    if (updateStatus != null) {
+                        Text(
+                            updateStatus,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = cs.surfaceContainer
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    s.ecosystem,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                Text(
+                    s.ecosystemBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurface
+                )
+                Text(
+                    s.nativeEngine.format(NativeBridge.version()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurface
                 )
             }
+        }
+
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = cs.surfaceContainer
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    s.aaTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                Text(
+                    s.aaBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LangChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .clickable { onClick() },
+        shape = RoundedCornerShape(percent = 50),
+        color = if (selected) cs.primary else cs.surfaceContainerHigh,
+        contentColor = if (selected) cs.onPrimary else cs.onSurface
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }

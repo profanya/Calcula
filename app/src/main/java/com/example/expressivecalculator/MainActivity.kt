@@ -1,5 +1,7 @@
 package com.example.expressivecalculator
 
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,30 +11,38 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CalculatorApp() }
+        val initialPage = intent?.data
+            ?.takeIf { it.scheme == "calcula" }
+            ?.lastPathSegment
+            ?.toIntOrNull()
+            ?: 0
+        setContent { CalculatorApp(initialPage) }
     }
 }
 
-data class AppTheme(val name: String, val hue: Float)
+data class AppTheme(val hue: Float)
 
 val APP_THEMES = listOf(
-    AppTheme("Зелёная", 122f),
-    AppTheme("Синяя", 210f),
-    AppTheme("Фиолетовая", 270f),
-    AppTheme("Розовая", 330f),
-    AppTheme("Красная", 0f),
-    AppTheme("Оранжевая", 28f),
-    AppTheme("Янтарная", 45f),
-    AppTheme("Бирюзовая", 185f),
+    AppTheme(122f),
+    AppTheme(210f),
+    AppTheme(270f),
+    AppTheme(330f),
+    AppTheme(0f),
+    AppTheme(28f),
+    AppTheme(45f),
+    AppTheme(185f),
+    AppTheme(-1f)
 )
 
 fun buildThemeColors(hue: Float): ColorScheme {
@@ -71,21 +81,80 @@ fun buildThemeColors(hue: Float): ColorScheme {
         surfaceContainerLow = c(hue, 0.30f, 0.10f),
         surfaceContainer = c(hue, 0.30f, 0.13f),
         surfaceContainerHigh = c(hue, 0.28f, 0.17f),
-        surfaceContainerHighest = c(hue, 0.28f, 0.21f),
+        surfaceContainerHighest = c(hue, 0.28f, 0.21f)
     )
 }
 
 @Composable
-fun CalculatorApp() {
-    var themeIndex by rememberSaveable { mutableStateOf(0) }
-    val scheme = remember(themeIndex) { buildThemeColors(APP_THEMES[themeIndex].hue) }
+fun CalculatorApp(initialPage: Int = 0) {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("calc_prefs", Context.MODE_PRIVATE) }
 
-    MaterialTheme(colorScheme = scheme) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            CalculatorScreen(
-                themeIndex = themeIndex,
-                onThemeSelect = { themeIndex = it }
-            )
+    var onboarded by rememberSaveable { mutableStateOf(prefs.getBoolean("onboarded", false)) }
+    var lang by rememberSaveable { mutableStateOf(prefs.getString("lang", "ru") ?: "ru") }
+    var autoUpdate by rememberSaveable { mutableStateOf(prefs.getBoolean("auto_update", true)) }
+    var beta by rememberSaveable { mutableStateOf(prefs.getBoolean("beta", false)) }
+    var themeIndex by rememberSaveable {
+        mutableStateOf(prefs.getInt("theme_index", 0).coerceIn(0, APP_THEMES.lastIndex))
+    }
+
+    val strings = remember(lang) { if (lang == "en") EnStrings else RuStrings }
+    val hue = APP_THEMES[themeIndex].hue
+    val scheme = remember(themeIndex) {
+        if (hue < 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            dynamicDarkColorScheme(ctx)
+        } else {
+            buildThemeColors(if (hue < 0f) 122f else hue)
+        }
+    }
+
+    CompositionLocalProvider(LocalStrings provides strings) {
+        MaterialTheme(colorScheme = scheme) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                if (!onboarded) {
+                    OnboardingScreen(
+                        lang = lang,
+                        onLangChange = { lang = it },
+                        autoUpdate = autoUpdate,
+                        onAutoUpdateChange = { autoUpdate = it },
+                        onDone = {
+                            prefs.edit()
+                                .putString("lang", lang)
+                                .putBoolean("auto_update", autoUpdate)
+                                .putBoolean("onboarded", true)
+                                .apply()
+                            onboarded = true
+                            if (autoUpdate && !UpdateChecker.hasInstallPermission(ctx)) {
+                                UpdateChecker.requestInstallPermission(ctx)
+                            }
+                        }
+                    )
+                } else {
+                    CalculatorScreen(
+                        themeIndex = themeIndex,
+                        onThemeSelect = {
+                            themeIndex = it
+                            prefs.edit().putInt("theme_index", it).apply()
+                        },
+                        initialPage = initialPage,
+                        lang = lang,
+                        onLangSelect = {
+                            lang = it
+                            prefs.edit().putString("lang", it).apply()
+                        },
+                        autoUpdate = autoUpdate,
+                        onAutoUpdateChange = {
+                            autoUpdate = it
+                            prefs.edit().putBoolean("auto_update", it).apply()
+                        },
+                        beta = beta,
+                        onBetaChange = {
+                            beta = it
+                            prefs.edit().putBoolean("beta", it).apply()
+                        }
+                    )
+                }
+            }
         }
     }
 }

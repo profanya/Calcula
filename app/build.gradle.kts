@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.expressivecalculator"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     compileOptions {
@@ -20,7 +20,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 signingConfigs {
         create("release") {
             storeFile = file("release.keystore")
@@ -51,6 +51,7 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.6.0-alpha03")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
 }
+
 
 
 
