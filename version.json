@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
-  "apk": "https://github.com/profanya/Calcula/releases/download/v1.4.1/calcula-1.4.1-release.apk",
-  "notes": "1.4.1: updateStatus declared after updateStatusKey, light press, AA history list"
+  "version": "1.4.1-beta1",
+  "apk": "https://github.com/profanya/Calcula/releases/download/v1.4.1-beta1/calcula-1.4.1-beta1-release.apk",
+  "notes": "Beta 1.4.1-beta1"
 }
