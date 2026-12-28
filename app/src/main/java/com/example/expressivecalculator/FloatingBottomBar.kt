@@ -28,14 +28,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.width
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -48,21 +47,6 @@ data class BottomBarItem(
     val icon: ImageVector,
 )
 
-private fun PagerState.pageWidthPx(): Float {
-    val info = layoutInfo
-    val visible = info.visiblePagesInfo.firstOrNull()?.size
-    if (visible != null) {
-        val w = visible.width
-        if (w > 0) return w.toFloat()
-    }
-    @Suppress("USELESS_CAST")
-    val raw: Any = info.pageSize
-    return when (raw) {
-        is Int -> raw.toFloat()
-        is IntSize -> raw.width.toFloat()
-        else -> 0f
-    }
-}
 
 @Composable
 fun FloatingBottomBar(
@@ -76,6 +60,7 @@ fun FloatingBottomBar(
     val cs = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val pageWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
     val lastIndex = items.lastIndex
     val pager = pagerState
     val currentPager by rememberUpdatedState(pagerState)
@@ -126,7 +111,7 @@ fun FloatingBottomBar(
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                                 val ps = currentPager ?: return@awaitEachGesture
-                                val pageWidth = ps.pageWidthPx()
+                                val pageWidth = pageWidthPx
                                 if (pageWidth <= 0f) return@awaitEachGesture
                                 val startX = down.position.x
                                 val startFraction = ps.currentPage + ps.currentPageOffsetFraction
@@ -232,6 +217,7 @@ fun FloatingVerticalBar(
     val cs = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val pageWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
     val lastIndex = items.lastIndex
     val pager = pagerState
     val currentPager by rememberUpdatedState(pagerState)
@@ -274,7 +260,7 @@ fun FloatingVerticalBar(
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                             val ps = currentPager ?: return@awaitEachGesture
-                            val pageWidth = ps.pageWidthPx()
+                            val pageWidth = pageWidthPx
                             if (pageWidth <= 0f) return@awaitEachGesture
                             val startY = down.position.y
                             val startFraction = ps.currentPage + ps.currentPageOffsetFraction
@@ -385,8 +371,7 @@ private fun NavItemView(
         animationSpec = spring(0.7f, Spring.StiffnessMediumLow),
         label = "iconScale"
     )
-    val pressBg = if (selected) selectedTint.copy(alpha = 0.16f)
-                  else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+    val pressBg = if (selected) Color.White.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
 
     MorphPressContainer(
         modifier = modifier,
@@ -436,8 +421,7 @@ private fun NavItemViewVerticalIcon(
         animationSpec = spring(0.7f, Spring.StiffnessMediumLow),
         label = "vIconScale"
     )
-    val pressBg = if (selected) selectedTint.copy(alpha = 0.16f)
-                  else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+    val pressBg = if (selected) Color.White.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
 
     MorphPressContainer(
         modifier = modifier,

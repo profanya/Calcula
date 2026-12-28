@@ -8,8 +8,8 @@ import androidx.car.app.Session
 import androidx.car.app.model.Action
 import androidx.car.app.model.CarText
 import androidx.car.app.model.Header
-import androidx.car.app.model.Pane
-import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.ItemList
+import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.validation.HostValidator
@@ -25,19 +25,32 @@ private class CalculatorCarSession : Session() {
 
 private class CalculatorCarScreen(carContext: CarContext) : Screen(carContext) {
     override fun onGetTemplate(): Template {
-        val row = Row.Builder()
-            .setTitle("Калькула")
-            .addText("Откройте приложение на телефоне: расчёты, история и память доступны там.")
-            .build()
-        val pane = Pane.Builder()
-            .addRow(row)
-            .build()
+        val history = CalcPrefs.loadHistory(carContext)
+        val listBuilder = ItemList.Builder()
+        if (history.isEmpty()) {
+            listBuilder.addItem(
+                Row.Builder()
+                    .setTitle("История пуста")
+                    .addText("Выполните расчёт на телефоне")
+                    .build()
+            )
+        } else {
+            history.take(15).forEach { item ->
+                listBuilder.addItem(
+                    Row.Builder()
+                        .setTitle(item.expression)
+                        .addText("= ${item.result}")
+                        .build()
+                )
+            }
+        }
         val header = Header.Builder()
-            .setTitle(CarText.create("Калькула"))
+            .setTitle(CarText.create("История вычислений"))
             .setStartHeaderAction(Action.APP_ICON)
             .build()
-        return PaneTemplate.Builder(pane)
+        return ListTemplate.Builder()
             .setHeader(header)
+            .setSingleList(listBuilder.build())
             .build()
     }
 }

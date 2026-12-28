@@ -93,6 +93,7 @@ fun OnboardingScreen(
             modifier = Modifier.fillMaxWidth().height(56.dp),
             containerColor = cs.primary,
             contentColor = cs.onPrimary,
+            lightPress = true,
             onClick = onDone
         ) {
             Text(

@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
-  "apk": "https://github.com/profanya/Calcula/releases/download/v1.3.0/calcula-1.3.0-release.apk",
-  "notes": "Stable release 1.3.0: morph on all controls, pill language/angle selectors, R8 for debug smoothness"
+  "version": "1.4.1",
+  "apk": "https://github.com/profanya/Calcula/releases/download/v1.4.1/calcula-1.4.1-release.apk",
+  "notes": "1.4.1: updateStatus declared after updateStatusKey, light press, AA history list"
 }

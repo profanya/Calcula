@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -152,8 +153,19 @@ fun CalculatorScreen(
     var memory by rememberSaveable { mutableStateOf(0.0) }
     var error by rememberSaveable { mutableStateOf(false) }
 
-    var updateStatus by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
+    var updateStatusKey by remember { mutableStateOf<String?>(null) }
+    val updateStatus: String? = remember(updateStatusKey, s) {
+        when (val k = updateStatusKey) {
+            null -> null
+            "up_to_date" -> s.upToDate
+            "error" -> s.checkError
+            "downloading" -> s.downloading
+            "installing" -> s.installing
+            "need_perm" -> s.needInstallPerm
+            else -> if (k.startsWith("available:")) s.updateAvailable.format(k.substringAfter("available:")) else k
+        }
+    }
 
     val df = remember { DecimalFormat("0.##########", DecimalFormatSymbols(Locale.US)) }
 
@@ -286,23 +298,23 @@ fun CalculatorScreen(
     fun checkUpdates(manual: Boolean) {
         if (checking) return
         checking = true
-        if (manual) updateStatus = null
+        if (manual) updateStatusKey = null
         scope.launch {
             val res = withContext(Dispatchers.IO) { UpdateChecker.fetchLatest(beta) }
             val rel = res.release
             if (!res.ok) {
-                if (manual) updateStatus = s.checkError
+                if (manual) updateStatusKey = "error"
             } else if (rel == null || !UpdateChecker.isNewer(rel.version, AppInfo.VERSION)) {
-                if (manual) updateStatus = s.upToDate
+                if (manual) updateStatusKey = "up_to_date"
             } else {
-                updateStatus = s.updateAvailable.format(rel.version)
+                updateStatusKey = "available:" + rel.version
                 if (!UpdateChecker.hasInstallPermission(ctx)) {
                     UpdateChecker.requestInstallPermission(ctx)
-                    updateStatus = s.needInstallPerm
+                    updateStatusKey = "need_perm"
                 } else {
-                    updateStatus = s.downloading
+                    updateStatusKey = "downloading"
                     val ok = withContext(Dispatchers.IO) { UpdateChecker.downloadAndInstall(ctx, rel.apkUrl) }
-                    updateStatus = if (ok) s.installing else s.checkError
+                    updateStatusKey = if (ok) "installing" else "error"
                 }
             }
             checking = false
@@ -690,6 +702,7 @@ fun MorphButton(
     containerColor: Color,
     contentColor: Color,
     reverseMorph: Boolean = false,
+    lightPress: Boolean = false,
     wrapContent: Boolean = false,
     onClick: () -> Unit,
     content: @Composable () -> Unit
@@ -725,8 +738,12 @@ fun MorphButton(
     }
 
     val active = pressed || pulse
-    val targetContainer = if (active) contentColor else containerColor
-    val targetContent = if (active) containerColor else contentColor
+    val targetContainer = if (active) {
+        if (lightPress) lerp(containerColor, Color.White, 0.25f) else contentColor
+    } else containerColor
+    val targetContent = if (active) {
+        if (lightPress) contentColor else containerColor
+    } else contentColor
 
     val animatedContainer by animateColorAsState(
         targetValue = targetContainer,
@@ -1177,6 +1194,7 @@ private fun SettingsPanel(
                         containerColor = checkBg,
                         contentColor = checkFg,
                         wrapContent = true,
+                        lightPress = true,
                         onClick = { if (!checking) onCheckUpdates() }
                     ) {
                         Row(
@@ -1414,7 +1432,3 @@ object ExpressionEvaluator {
         }
     }
 }
-
-
-
-

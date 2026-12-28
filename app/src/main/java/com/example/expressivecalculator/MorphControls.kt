@@ -230,8 +230,7 @@ fun PillSelector(
                         )
                         MorphPressContainer(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                            pressedColor = if (active) cs.onPrimary.copy(alpha = 0.18f)
-                                           else cs.primaryContainer.copy(alpha = 0.5f),
+                            pressedColor = if (active) Color.White.copy(alpha = 0.28f) else cs.primary.copy(alpha = 0.28f),
                             onClick = {
                                 val exact = idx == safeSelected && abs(pillFraction.floatValue - idx) < 0.001f && !settling
                                 if (!exact) {

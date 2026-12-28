@@ -12,6 +12,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:prefs"))
     implementation("androidx.car.app:app:1.9.0-alpha03")
     implementation("androidx.car.app:app-projected:1.9.0-alpha03")
 }
