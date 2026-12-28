@@ -3,7 +3,6 @@
 package com.example.expressivecalculator
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,11 +32,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.width
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -49,6 +47,22 @@ data class BottomBarItem(
     val label: String,
     val icon: ImageVector,
 )
+
+private fun PagerState.pageWidthPx(): Float {
+    val info = layoutInfo
+    val visible = info.visiblePagesInfo.firstOrNull()?.size
+    if (visible != null) {
+        val w = visible.width
+        if (w > 0) return w.toFloat()
+    }
+    @Suppress("USELESS_CAST")
+    val raw: Any = info.pageSize
+    return when (raw) {
+        is Int -> raw.toFloat()
+        is IntSize -> raw.width.toFloat()
+        else -> 0f
+    }
+}
 
 @Composable
 fun FloatingBottomBar(
@@ -63,75 +77,27 @@ fun FloatingBottomBar(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val lastIndex = items.lastIndex
-    val scope = rememberCoroutineScope()
+    val pager = pagerState
+    val currentPager by rememberUpdatedState(pagerState)
+    val currentOnSelect by rememberUpdatedState(onSelect)
+    val velocityTracker = remember { VelocityTracker() }
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
+
+    val selectedIndex by remember(pager, items.size) {
+        derivedStateOf {
+            val ps = pager
+            if (ps != null) {
+                (ps.currentPage + ps.currentPageOffsetFraction).roundToInt().coerceIn(0, lastIndex)
+            } else activeIndexFallback.coerceIn(0, lastIndex)
+        }
+    }
 
     val itemHeight = 52.dp
     val panelPadding = 6.dp
     val itemGap = 4.dp
     val panelHeight = itemHeight + panelPadding * 2
-
-    val currentOnSelect by rememberUpdatedState(onSelect)
-    val currentPager by rememberUpdatedState(pagerState)
-
-    val pillFraction = remember {
-        mutableFloatStateOf((pagerState?.currentPage ?: activeIndexFallback).toFloat())
-    }
-    var barActive by remember { mutableStateOf(false) }
-    var barDragging by remember { mutableStateOf(false) }
-    var pressed by remember { mutableStateOf(false) }
-    var settleJob by remember { mutableStateOf<Job?>(null) }
-
-    val velocityTracker = remember { VelocityTracker() }
-    val pillShape = remember { RoundedCornerShape(percent = 50) }
-
-    val pagerPage = pagerState?.currentPage ?: activeIndexFallback
-    val pagerScrolling = pagerState?.isScrollInProgress ?: false
-
-    LaunchedEffect(pagerPage, pagerScrolling, barActive, barDragging) {
-        if (!barActive && !barDragging) {
-            pillFraction.floatValue = pagerPage.toFloat()
-        }
-    }
-
-    val dragVisualIndex by remember {
-        derivedStateOf { pillFraction.floatValue.roundToInt().coerceIn(0, lastIndex) }
-    }
-    val selectedIndex = when {
-        barActive -> dragVisualIndex
-        pagerScrolling -> (pagerState?.targetPage ?: pagerPage).coerceIn(0, lastIndex)
-        else -> pagerPage.coerceIn(0, lastIndex)
-    }
-
-    val pillScale by animateFloatAsState(
-        targetValue = if (pressed || barDragging) 1.08f else 1f,
-        animationSpec = spring(0.82f, Spring.StiffnessMediumLow),
-        label = "pillScale"
-    )
-
-    val pillColor = cs.primary
     val selectedTint = cs.onPrimary
     val inactiveTint = cs.onSurfaceVariant
-
-    fun settleTo(targetIdx: Int) {
-        settleJob?.cancel()
-        barActive = true
-        settleJob = scope.launch {
-            currentOnSelect(targetIdx)
-            val anim = Animatable(pillFraction.floatValue)
-            anim.animateTo(
-                targetValue = targetIdx.toFloat(),
-                animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
-            ) { pillFraction.floatValue = value }
-            val ps = currentPager
-            if (ps != null) {
-                snapshotFlow { ps.currentPage to ps.isScrollInProgress }
-                    .first { (page, scrolling) -> !scrolling && page == targetIdx }
-            }
-            pillFraction.floatValue = (currentPager?.currentPage ?: targetIdx).toFloat()
-            barActive = false
-            barDragging = false
-        }
-    }
 
     Box(
         modifier = modifier
@@ -158,21 +124,12 @@ fun FloatingBottomBar(
                         .padding(panelPadding)
                         .pointerInput(items.size, stepPx) {
                             awaitEachGesture {
-                                val down = awaitFirstDown(
-                                    requireUnconsumed = false,
-                                    pass = PointerEventPass.Initial
-                                )
-                                pressed = true
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                val ps = currentPager ?: return@awaitEachGesture
+                                val pageWidth = ps.pageWidthPx()
+                                if (pageWidth <= 0f) return@awaitEachGesture
                                 val startX = down.position.x
-                                val startFraction = if (barActive) {
-                                    pillFraction.floatValue
-                                } else {
-                                    val ps = currentPager
-                                    if (ps != null) {
-                                        (ps.currentPage + ps.currentPageOffsetFraction)
-                                            .coerceIn(0f, lastIndex.toFloat())
-                                    } else pillFraction.floatValue
-                                }
+                                val startFraction = ps.currentPage + ps.currentPageOffsetFraction
                                 var rawDx = 0f
                                 var started = false
                                 velocityTracker.resetTracking()
@@ -184,40 +141,34 @@ fun FloatingBottomBar(
                                     rawDx = change.position.x - startX
                                     if (!started && abs(rawDx) > viewConfiguration.touchSlop) {
                                         started = true
-                                        settleJob?.cancel()
-                                        barActive = true
-                                        barDragging = true
-                                        pillFraction.floatValue = startFraction
                                     }
                                     if (started) {
                                         change.consume()
                                         velocityTracker.addPosition(change.uptimeMillis, change.position)
                                         val slop = viewConfiguration.touchSlop
                                         val adjusted = rawDx - (if (rawDx > 0f) slop else -slop)
-                                        val newFraction = (startFraction + adjusted / stepPx)
+                                        val desired = (startFraction + adjusted / stepPx)
                                             .coerceIn(0f, lastIndex.toFloat())
-                                        pillFraction.floatValue = newFraction
+                                        val current = ps.currentPage + ps.currentPageOffsetFraction
+                                        val deltaFraction = desired - current
+                                        if (abs(deltaFraction) > 0.0001f) {
+                                            ps.dispatchRawDelta(deltaFraction * pageWidth)
+                                        }
                                     }
                                 }
                                 if (started) {
                                     val velocity = velocityTracker.calculateVelocity().x
-                                    val currentFraction = pillFraction.floatValue
-                                    val ps = currentPager
-                                    val pageNow = ps?.currentPage ?: activeIndexFallback
+                                    val current = ps.currentPage + ps.currentPageOffsetFraction
                                     val targetIdx = when {
-                                        velocity > 900f -> floor(currentFraction).toInt() + 1
-                                        velocity < -900f -> ceil(currentFraction).toInt() - 1
-                                        else -> currentFraction.roundToInt()
+                                        velocity > 900f -> floor(current).toInt() + 1
+                                        velocity < -900f -> ceil(current).toInt() - 1
+                                        else -> current.roundToInt()
                                     }.coerceIn(0, lastIndex)
-                                    barDragging = false
-                                    if (targetIdx != pageNow) {
+                                    if (targetIdx != ps.targetPage) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     }
-                                    settleTo(targetIdx)
-                                } else {
-                                    barDragging = false
+                                    currentOnSelect(targetIdx)
                                 }
-                                pressed = false
                             }
                         }
                 ) {
@@ -226,23 +177,17 @@ fun FloatingBottomBar(
                             .width(itemWidth)
                             .fillMaxHeight()
                             .graphicsLayer {
-                                val fraction = if (barActive) {
-                                    pillFraction.floatValue
-                                } else {
-                                    val ps = pagerState
-                                    if (ps != null) {
-                                        (ps.currentPage + ps.currentPageOffsetFraction)
-                                            .coerceIn(0f, lastIndex.toFloat())
-                                    } else pillFraction.floatValue
-                                }
+                                val ps = pager
+                                val fraction = if (ps != null) {
+                                    (ps.currentPage + ps.currentPageOffsetFraction)
+                                        .coerceIn(0f, lastIndex.toFloat())
+                                } else activeIndexFallback.toFloat()
                                 translationX = fraction * stepPx
-                                scaleX = pillScale
-                                scaleY = pillScale
                                 shape = pillShape
                                 clip = true
                                 shadowElevation = shadowPx
                             }
-                            .background(pillColor)
+                            .background(cs.primary)
                     )
 
                     Row(
@@ -258,10 +203,10 @@ fun FloatingBottomBar(
                                 inactiveTint = inactiveTint,
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 onClick = {
-                                    if (idx != selectedIndex) {
-                                        settleJob?.cancel()
-                                        barActive = false
-                                        barDragging = false
+                                    val ps = currentPager
+                                    val exact = ps != null && ps.currentPage == idx &&
+                                        abs(ps.currentPageOffsetFraction) < 0.001f && !ps.isScrollInProgress
+                                    if (!exact) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         currentOnSelect(idx)
                                     }
@@ -288,69 +233,27 @@ fun FloatingVerticalBar(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val lastIndex = items.lastIndex
-    val scope = rememberCoroutineScope()
+    val pager = pagerState
+    val currentPager by rememberUpdatedState(pagerState)
+    val currentOnSelect by rememberUpdatedState(onSelect)
+    val velocityTracker = remember { VelocityTracker() }
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
+
+    val selectedIndex by remember(pager, items.size) {
+        derivedStateOf {
+            val ps = pager
+            if (ps != null) {
+                (ps.currentPage + ps.currentPageOffsetFraction).roundToInt().coerceIn(0, lastIndex)
+            } else activeIndexFallback.coerceIn(0, lastIndex)
+        }
+    }
 
     val itemSize = 44.dp
     val panelPadding = 6.dp
     val itemGap = 4.dp
     val totalHeight = itemSize * items.size + itemGap * (items.size - 1) + panelPadding * 2
-    val pillShape = remember { RoundedCornerShape(percent = 50) }
-
-    val currentOnSelect by rememberUpdatedState(onSelect)
-    val currentPager by rememberUpdatedState(pagerState)
-
-    val pagerPage = pagerState?.currentPage ?: activeIndexFallback
-    val pagerScrolling = pagerState?.isScrollInProgress ?: false
-
-    val pillFraction = remember { mutableFloatStateOf(pagerPage.toFloat()) }
-    var barActive by remember { mutableStateOf(false) }
-    var barDragging by remember { mutableStateOf(false) }
-    var pressed by remember { mutableStateOf(false) }
-    var settleJob by remember { mutableStateOf<Job?>(null) }
-    val velocityTracker = remember { VelocityTracker() }
-
-    LaunchedEffect(pagerPage, pagerScrolling, barActive, barDragging) {
-        if (!barActive && !barDragging) pillFraction.floatValue = pagerPage.toFloat()
-    }
-
-    val dragVisualIndex by remember {
-        derivedStateOf { pillFraction.floatValue.roundToInt().coerceIn(0, lastIndex) }
-    }
-    val selectedIndex = when {
-        barActive -> dragVisualIndex
-        pagerScrolling -> (pagerState?.targetPage ?: pagerPage).coerceIn(0, lastIndex)
-        else -> pagerPage.coerceIn(0, lastIndex)
-    }
-
-    val pillScale by animateFloatAsState(
-        targetValue = if (pressed || barDragging) 1.06f else 1f,
-        animationSpec = spring(0.82f, Spring.StiffnessMediumLow),
-        label = "vPillScale"
-    )
-
     val selectedTint = cs.onPrimary
     val inactiveTint = cs.onSurfaceVariant
-
-    fun settleTo(targetIdx: Int) {
-        settleJob?.cancel()
-        barActive = true
-        settleJob = scope.launch {
-            currentOnSelect(targetIdx)
-            val anim = Animatable(pillFraction.floatValue)
-            anim.animateTo(
-                targetValue = targetIdx.toFloat(),
-                animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
-            ) { pillFraction.floatValue = value }
-            val ps = currentPager
-            if (ps != null) {
-                snapshotFlow { ps.currentPage to ps.isScrollInProgress }
-                    .first { (page, scrolling) -> !scrolling && page == targetIdx }
-            }
-            pillFraction.floatValue = (currentPager?.currentPage ?: targetIdx).toFloat()
-            barActive = false
-            barDragging = false
-        }
-    }
 
     Surface(
         modifier = modifier.width(56.dp).height(totalHeight),
@@ -369,21 +272,12 @@ fun FloatingVerticalBar(
                     .padding(panelPadding)
                     .pointerInput(items.size, stepPx) {
                         awaitEachGesture {
-                            val down = awaitFirstDown(
-                                requireUnconsumed = false,
-                                pass = PointerEventPass.Initial
-                            )
-                            pressed = true
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            val ps = currentPager ?: return@awaitEachGesture
+                            val pageWidth = ps.pageWidthPx()
+                            if (pageWidth <= 0f) return@awaitEachGesture
                             val startY = down.position.y
-                            val startFraction = if (barActive) {
-                                pillFraction.floatValue
-                            } else {
-                                val ps = currentPager
-                                if (ps != null) {
-                                    (ps.currentPage + ps.currentPageOffsetFraction)
-                                        .coerceIn(0f, lastIndex.toFloat())
-                                } else pillFraction.floatValue
-                            }
+                            val startFraction = ps.currentPage + ps.currentPageOffsetFraction
                             var rawDy = 0f
                             var started = false
                             velocityTracker.resetTracking()
@@ -395,40 +289,34 @@ fun FloatingVerticalBar(
                                 rawDy = change.position.y - startY
                                 if (!started && abs(rawDy) > viewConfiguration.touchSlop) {
                                     started = true
-                                    settleJob?.cancel()
-                                    barActive = true
-                                    barDragging = true
-                                    pillFraction.floatValue = startFraction
                                 }
                                 if (started) {
                                     change.consume()
                                     velocityTracker.addPosition(change.uptimeMillis, change.position)
                                     val slop = viewConfiguration.touchSlop
                                     val adjusted = rawDy - (if (rawDy > 0f) slop else -slop)
-                                    val newFraction = (startFraction + adjusted / stepPx)
+                                    val desired = (startFraction + adjusted / stepPx)
                                         .coerceIn(0f, lastIndex.toFloat())
-                                    pillFraction.floatValue = newFraction
+                                    val current = ps.currentPage + ps.currentPageOffsetFraction
+                                    val deltaFraction = desired - current
+                                    if (abs(deltaFraction) > 0.0001f) {
+                                        ps.dispatchRawDelta(deltaFraction * pageWidth)
+                                    }
                                 }
                             }
                             if (started) {
                                 val velocity = velocityTracker.calculateVelocity().y
-                                val currentFraction = pillFraction.floatValue
-                                val ps = currentPager
-                                val pageNow = ps?.currentPage ?: activeIndexFallback
+                                val current = ps.currentPage + ps.currentPageOffsetFraction
                                 val targetIdx = when {
-                                    velocity > 900f -> floor(currentFraction).toInt() + 1
-                                    velocity < -900f -> ceil(currentFraction).toInt() - 1
-                                    else -> currentFraction.roundToInt()
+                                    velocity > 900f -> floor(current).toInt() + 1
+                                    velocity < -900f -> ceil(current).toInt() - 1
+                                    else -> current.roundToInt()
                                 }.coerceIn(0, lastIndex)
-                                barDragging = false
-                                if (targetIdx != pageNow) {
+                                if (targetIdx != ps.targetPage) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 }
-                                settleTo(targetIdx)
-                            } else {
-                                barDragging = false
+                                currentOnSelect(targetIdx)
                             }
-                            pressed = false
                         }
                     }
             ) {
@@ -437,18 +325,12 @@ fun FloatingVerticalBar(
                         .fillMaxWidth()
                         .height(itemSize)
                         .graphicsLayer {
-                            val fraction = if (barActive) {
-                                pillFraction.floatValue
-                            } else {
-                                val ps = pagerState
-                                if (ps != null) {
-                                    (ps.currentPage + ps.currentPageOffsetFraction)
-                                        .coerceIn(0f, lastIndex.toFloat())
-                                } else pillFraction.floatValue
-                            }
+                            val ps = pager
+                            val fraction = if (ps != null) {
+                                (ps.currentPage + ps.currentPageOffsetFraction)
+                                    .coerceIn(0f, lastIndex.toFloat())
+                            } else activeIndexFallback.toFloat()
                             translationY = fraction * stepPx
-                            scaleX = pillScale
-                            scaleY = pillScale
                             shape = pillShape
                             clip = true
                             shadowElevation = shadowPx
@@ -468,10 +350,10 @@ fun FloatingVerticalBar(
                             inactiveTint = inactiveTint,
                             modifier = Modifier.fillMaxWidth().height(itemSize),
                             onClick = {
-                                if (idx != selectedIndex) {
-                                    settleJob?.cancel()
-                                    barActive = false
-                                    barDragging = false
+                                val ps = currentPager
+                                val exact = ps != null && ps.currentPage == idx &&
+                                    abs(ps.currentPageOffsetFraction) < 0.001f && !ps.isScrollInProgress
+                                if (!exact) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     currentOnSelect(idx)
                                 }

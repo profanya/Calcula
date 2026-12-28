@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -42,11 +41,6 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/**
- * Анимация «круг <-> квадрат» на нажатие для любого элемента:
- * в покое 50% (круг/капсула), при нажатии 16% (скруглённый квадрат),
- * плюс короткий импульс при сверхбыстром тапе.
- */
 @Composable
 fun MorphPressContainer(
     modifier: Modifier = Modifier,
@@ -101,11 +95,6 @@ fun MorphPressContainer(
     )
 }
 
-/**
- * Сегментная панель с пилюлей: активный сегмент подсвечен пилюлей,
- * пилюля плавно едет при тапе и при горизонтальном драге.
- * Каждый сегмент также даёт морфинг «круг <-> квадрат» при нажатии.
- */
 @Composable
 fun PillSelector(
     options: List<String>,
@@ -125,13 +114,12 @@ fun PillSelector(
     val pillFraction = remember { mutableFloatStateOf(safeSelected.toFloat()) }
     var dragging by remember { mutableStateOf(false) }
     var settling by remember { mutableStateOf(false) }
-    var pressed by remember { mutableStateOf(false) }
     var settleJob by remember { mutableStateOf<Job?>(null) }
     val velocityTracker = remember { VelocityTracker() }
     val pillShape = remember { RoundedCornerShape(percent = 50) }
     val currentOnSelect by rememberUpdatedState(onSelect)
 
-    LaunchedEffect(safeSelected, dragging, settling) {
+    LaunchedEffect(safeSelected) {
         if (!dragging && !settling) {
             pillFraction.floatValue = safeSelected.toFloat()
         }
@@ -141,12 +129,6 @@ fun PillSelector(
         derivedStateOf { pillFraction.floatValue.roundToInt().coerceIn(0, lastIndex) }
     }
     val activeIndex = if (dragging) dragVisual else safeSelected
-
-    val pillScale by animateFloatAsState(
-        targetValue = if (pressed || dragging) 1.05f else 1f,
-        animationSpec = spring(0.82f, Spring.StiffnessMediumLow),
-        label = "pillSelScale"
-    )
 
     fun settleTo(idx: Int) {
         settleJob?.cancel()
@@ -181,7 +163,6 @@ fun PillSelector(
                     .pointerInput(options.size, stepPx) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            pressed = true
                             val startX = down.position.x
                             val startFraction = pillFraction.floatValue
                             var rawDx = 0f
@@ -224,7 +205,6 @@ fun PillSelector(
                             } else {
                                 dragging = false
                             }
-                            pressed = false
                         }
                     }
             ) {
@@ -234,8 +214,6 @@ fun PillSelector(
                         .fillMaxHeight()
                         .graphicsLayer {
                             translationX = pillFraction.floatValue * stepPx
-                            scaleX = pillScale
-                            scaleY = pillScale
                             shape = pillShape
                             clip = true
                         }
@@ -255,7 +233,8 @@ fun PillSelector(
                             pressedColor = if (active) cs.onPrimary.copy(alpha = 0.18f)
                                            else cs.primaryContainer.copy(alpha = 0.5f),
                             onClick = {
-                                if (idx != safeSelected) {
+                                val exact = idx == safeSelected && abs(pillFraction.floatValue - idx) < 0.001f && !settling
+                                if (!exact) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     settleTo(idx)
                                 }

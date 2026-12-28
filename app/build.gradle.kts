@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.expressivecalculator"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 10
+        versionName = "1.4.1"
     }
 
     compileOptions {
@@ -63,3 +63,5 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.6.0-alpha03")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
 }
+
+
