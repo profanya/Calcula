@@ -1,4 +1,5 @@
 @file:Suppress("UNNECESSARY_SAFE_CALL")
+
 package com.example.expressivecalculator
 
 import androidx.compose.animation.animateColorAsState
@@ -9,10 +10,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -291,8 +290,10 @@ fun FloatingVerticalBar(
     val lastIndex = items.lastIndex
     val scope = rememberCoroutineScope()
 
+    val itemSize = 44.dp
     val panelPadding = 6.dp
     val itemGap = 4.dp
+    val totalHeight = itemSize * items.size + itemGap * (items.size - 1) + panelPadding * 2
     val pillShape = remember { RoundedCornerShape(percent = 50) }
 
     val currentOnSelect by rememberUpdatedState(onSelect)
@@ -352,17 +353,15 @@ fun FloatingVerticalBar(
     }
 
     Surface(
-        modifier = modifier.width(96.dp).fillMaxHeight(),
+        modifier = modifier.width(56.dp).height(totalHeight),
         shape = pillShape,
-        color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
-        shadowElevation = 8.dp,
+        color = cs.surfaceContainerHigh.copy(alpha = 0.95f),
+        shadowElevation = 10.dp,
         tonalElevation = 2.dp
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val itemHeight = ((maxHeight - panelPadding * 2 - itemGap * (items.size - 1)) / items.size)
-                .coerceAtLeast(1.dp)
-            val stepPx = with(density) { (itemHeight + itemGap).toPx() }
-            val shadowPx = with(density) { 5.dp.toPx() }
+            val stepPx = with(density) { (itemSize + itemGap).toPx() }
+            val shadowPx = with(density) { 4.dp.toPx() }
 
             Box(
                 Modifier
@@ -436,7 +435,7 @@ fun FloatingVerticalBar(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(itemHeight)
+                        .height(itemSize)
                         .graphicsLayer {
                             val fraction = if (barActive) {
                                 pillFraction.floatValue
@@ -462,12 +461,12 @@ fun FloatingVerticalBar(
                     verticalArrangement = Arrangement.spacedBy(itemGap)
                 ) {
                     items.forEachIndexed { idx, item ->
-                        NavItemViewVertical(
+                        NavItemViewVerticalIcon(
                             item = item,
                             selected = idx == selectedIndex,
                             selectedTint = selectedTint,
                             inactiveTint = inactiveTint,
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(itemSize),
                             onClick = {
                                 if (idx != selectedIndex) {
                                     settleJob?.cancel()
@@ -494,8 +493,6 @@ private fun NavItemView(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val itemShape = remember { RoundedCornerShape(percent = 50) }
     val tint by animateColorAsState(
         targetValue = if (selected) selectedTint else inactiveTint,
         animationSpec = tween(180, easing = FastOutSlowInEasing),
@@ -506,12 +503,13 @@ private fun NavItemView(
         animationSpec = spring(0.7f, Spring.StiffnessMediumLow),
         label = "iconScale"
     )
+    val pressBg = if (selected) selectedTint.copy(alpha = 0.16f)
+                  else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
 
-    Box(
-        modifier = modifier
-            .graphicsLayer { shape = itemShape; clip = true }
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center
+    MorphPressContainer(
+        modifier = modifier,
+        pressedColor = pressBg,
+        onClick = onClick
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
@@ -538,7 +536,7 @@ private fun NavItemView(
 }
 
 @Composable
-private fun NavItemViewVertical(
+private fun NavItemViewVerticalIcon(
     item: BottomBarItem,
     selected: Boolean,
     selectedTint: Color,
@@ -546,8 +544,6 @@ private fun NavItemViewVertical(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val itemShape = remember { RoundedCornerShape(percent = 50) }
     val tint by animateColorAsState(
         targetValue = if (selected) selectedTint else inactiveTint,
         animationSpec = tween(180, easing = FastOutSlowInEasing),
@@ -558,33 +554,22 @@ private fun NavItemViewVertical(
         animationSpec = spring(0.7f, Spring.StiffnessMediumLow),
         label = "vIconScale"
     )
+    val pressBg = if (selected) selectedTint.copy(alpha = 0.16f)
+                  else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
 
-    Box(
-        modifier = modifier
-            .graphicsLayer { shape = itemShape; clip = true }
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center
+    MorphPressContainer(
+        modifier = modifier,
+        pressedColor = pressBg,
+        onClick = onClick
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = item.label,
-                tint = tint,
-                modifier = Modifier.size(20.dp).graphicsLayer {
-                    scaleX = iconScale
-                    scaleY = iconScale
-                }
-            )
-            Spacer(Modifier.height(1.dp))
-            Text(
-                text = item.label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 9.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Icon(
+            imageVector = item.icon,
+            contentDescription = item.label,
+            tint = tint,
+            modifier = Modifier.size(22.dp).graphicsLayer {
+                scaleX = iconScale
+                scaleY = iconScale
+            }
+        )
     }
 }

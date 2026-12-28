@@ -1,15 +1,15 @@
 package com.example.expressivecalculator
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -46,15 +46,22 @@ fun OnboardingScreen(
         )
 
         Surface(shape = MaterialTheme.shapes.extraLarge, color = cs.surfaceContainer) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
                     s.language,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.primary
                 )
-                LangOption(s.langRu, lang == "ru") { onLangChange("ru") }
-                LangOption(s.langEn, lang == "en") { onLangChange("en") }
+                PillSelector(
+                    options = listOf(s.langRu, s.langEn),
+                    selectedIndex = if (lang == "en") 1 else 0,
+                    onSelect = { idx -> onLangChange(if (idx == 1) "en" else "ru") },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -80,35 +87,19 @@ fun OnboardingScreen(
             }
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
 
-        Button(
-            onClick = onDone,
+        MorphButton(
             modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(percent = 50)
+            containerColor = cs.primary,
+            contentColor = cs.onPrimary,
+            onClick = onDone
         ) {
-            Text(s.continueBtn, style = MaterialTheme.typography.titleMedium)
+            Text(
+                s.continueBtn,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
         }
-    }
-}
-
-@Composable
-private fun LangOption(label: String, selected: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(percent = 50))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(percent = 50),
-        color = if (selected) cs.primary else cs.surfaceContainerHigh,
-        contentColor = if (selected) cs.onPrimary else cs.onSurface
-    ) {
-        Text(
-            label,
-            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
-        )
     }
 }

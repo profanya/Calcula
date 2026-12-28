@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.expressivecalculator"
         minSdk = 29
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2.0-beta1"
+        versionCode = 4
+        versionName = "1.3.0"
     }
 
     compileOptions {
@@ -33,10 +33,15 @@ android {
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            isMinifyEnabled = true
+            isShrinkResources = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 

@@ -1,9 +1,0 @@
-com.example.expressivecalculator.feature.car-pngs-0 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\generated\res\pngs\release
-com.example.expressivecalculator.feature.car-updated_navigation_xml-1 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\generated\updated_navigation_xml\release
-com.example.expressivecalculator.feature.car-mergeReleaseResources-2 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
-com.example.expressivecalculator.feature.car-mergeReleaseResources-3 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
-com.example.expressivecalculator.feature.car-release-4 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\merged_res\release\mergeReleaseResources
-com.example.expressivecalculator.feature.car-release-5 C:\Users\ProFan\ExpressiveCalculator\feature\car\build\intermediates\packaged_res\release\packageReleaseResources
-com.example.expressivecalculator.feature.car-main-6 C:\Users\ProFan\ExpressiveCalculator\feature\car\src\main\res
-com.example.expressivecalculator.feature.car-release-7 C:\Users\ProFan\ExpressiveCalculator\feature\car\src\release\res
-gradleHome-0 D:\gradle-cache

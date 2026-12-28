@@ -1,6 +1,0 @@
-R_DEF: Internal format may change without notice
-local
-drawable ic_calculator
-navigation nav
-string app_name
-xml automotive_app_desc

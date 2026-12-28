@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -417,89 +419,95 @@ fun CalculatorScreen(
     val page = pagerState.currentPage
 
     Box(Modifier.fillMaxSize()) {
-        if (isLandscape) {
-            Row(
+                        if (isLandscape) {
+            Box(
                 Modifier
                     .fillMaxSize()
                     .systemBarsPadding()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(8.dp)
             ) {
-                Box(Modifier.weight(0.42f).fillMaxHeight()) {
-                    KeypadGrid(simpleKeys, cols = 4)
-                }
-
-                Column(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(end = 68.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DisplayPanel(
-                        expression = expression,
-                        result = result,
-                        error = error,
-                        onCopy = { copyResult() }
-                    )
+                    Box(Modifier.weight(0.42f).fillMaxHeight()) {
+                        KeypadGrid(simpleKeys, cols = 4)
+                    }
 
-                    Box(Modifier.fillMaxWidth().weight(1f)) {
-                        when (page) {
-                            0 -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(
-                                        s.appName,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = cs.primary
-                                    )
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        DisplayPanel(
+                            expression = expression,
+                            result = result,
+                            error = error,
+                            onCopy = { copyResult() }
+                        )
+
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
+                            when (page) {
+                                0 -> {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            s.appName,
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = cs.primary
+                                        )
+                                    }
                                 }
+                                1 -> KeypadGrid(functionKeys, cols = 5)
+                                2 -> HistoryPanel(
+                                    history = history,
+                                    onPick = { item ->
+                                        expression = item.expression
+                                        result = item.result
+                                        goTo(0)
+                                    },
+                                    onDelete = { item ->
+                                        history = history.filterNot { it == item }
+                                    },
+                                    onClear = {
+                                        history = emptyList()
+                                        scope.launch { snackbar.showSnackbar(s.clearHistory) }
+                                    }
+                                )
+                                3 -> MemoryPanel(
+                                    memory = memory,
+                                    ans = ans,
+                                    degreeMode = degreeMode,
+                                    onToggleDegree = { degreeMode = !degreeMode },
+                                    onMemoryAdd = { memoryAdd() },
+                                    onMemorySub = { memorySub() },
+                                    onMemoryClear = { memoryClear() },
+                                    onMemoryRecall = { memoryRecall(); goTo(0) },
+                                    onInsert = { token -> append(token); goTo(0) }
+                                )
+                                4 -> SettingsPanel(
+                                    themeIndex = themeIndex,
+                                    onThemeSelect = onThemeSelect,
+                                    degreeMode = degreeMode,
+                                    onToggleDegree = { degreeMode = !degreeMode },
+                                    lang = lang,
+                                    onLangSelect = onLangSelect,
+                                    autoUpdate = autoUpdate,
+                                    onAutoUpdateChange = onAutoUpdateChange,
+                                    beta = beta,
+                                    onBetaChange = onBetaChange,
+                                    checking = checking,
+                                    updateStatus = updateStatus,
+                                    onCheckUpdates = { checkUpdates(true) }
+                                )
                             }
-                            1 -> KeypadGrid(functionKeys, cols = 5)
-                            2 -> HistoryPanel(
-                                history = history,
-                                onPick = { item ->
-                                    expression = item.expression
-                                    result = item.result
-                                    goTo(0)
-                                },
-                                onDelete = { item ->
-                                    history = history.filterNot { it == item }
-                                },
-                                onClear = {
-                                    history = emptyList()
-                                    scope.launch { snackbar.showSnackbar(s.clearHistory) }
-                                }
-                            )
-                            3 -> MemoryPanel(
-                                memory = memory,
-                                ans = ans,
-                                degreeMode = degreeMode,
-                                onToggleDegree = { degreeMode = !degreeMode },
-                                onMemoryAdd = { memoryAdd() },
-                                onMemorySub = { memorySub() },
-                                onMemoryClear = { memoryClear() },
-                                onMemoryRecall = { memoryRecall(); goTo(0) },
-                                onInsert = { token -> append(token); goTo(0) }
-                            )
-                            4 -> SettingsPanel(
-                                themeIndex = themeIndex,
-                                onThemeSelect = onThemeSelect,
-                                degreeMode = degreeMode,
-                                onToggleDegree = { degreeMode = !degreeMode },
-                                lang = lang,
-                                onLangSelect = onLangSelect,
-                                autoUpdate = autoUpdate,
-                                onAutoUpdateChange = onAutoUpdateChange,
-                                beta = beta,
-                                onBetaChange = onBetaChange,
-                                checking = checking,
-                                updateStatus = updateStatus,
-                                onCheckUpdates = { checkUpdates(true) }
-                            )
                         }
                     }
                 }
 
                 FloatingVerticalBar(
-                    modifier = Modifier.fillMaxHeight(),
+                    modifier = Modifier.align(Alignment.CenterEnd),
                     items = navItems,
                     pagerState = pagerState,
                     onSelect = { idx -> goTo(idx) }
@@ -682,6 +690,7 @@ fun MorphButton(
     containerColor: Color,
     contentColor: Color,
     reverseMorph: Boolean = false,
+    wrapContent: Boolean = false,
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -752,8 +761,7 @@ fun MorphButton(
         shape = RoundedCornerShape(percent = corner.value.roundToInt()),
         tonalElevation = if (active) 0.dp else 1.dp
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            content()
+        Box(if (wrapContent) Modifier.wrapContentSize(Alignment.Center) else Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content()
         }
     }
 }
@@ -1042,16 +1050,27 @@ private fun SettingsPanel(
                             ) {
                                 Box(
                                     Modifier
-                                        .size(52.dp)
+                                        .size(58.dp)
                                         .clip(CircleShape)
-                                        .background(swatch)
                                         .border(
                                             width = if (selected) 3.dp else 1.dp,
                                             color = if (selected) cs.primary else cs.outline,
                                             shape = CircleShape
                                         )
-                                        .clickable { onThemeSelect(index) }
-                                )
+                                        .padding(4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    MorphButton(
+                                        modifier = Modifier.fillMaxSize(),
+                                        containerColor = swatch,
+                                        contentColor = if (swatch.luminance() > 0.5f) Color.Black else Color.White,
+                                        onClick = { onThemeSelect(index) }
+                                    ) {
+                                        if (selected) {
+                                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                }
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     s.themeNames.getOrElse(index) { "" },
@@ -1080,10 +1099,13 @@ private fun SettingsPanel(
                     fontWeight = FontWeight.SemiBold,
                     color = cs.primary
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LangChip(s.langRu, lang == "ru", Modifier.weight(1f)) { onLangSelect("ru") }
-                    LangChip(s.langEn, lang == "en", Modifier.weight(1f)) { onLangSelect("en") }
-                }
+                PillSelector(
+                    options = listOf(s.langRu, s.langEn),
+                    selectedIndex = if (lang == "en") 1 else 0,
+                    onSelect = { idx -> onLangSelect(if (idx == 1) "en" else "ru") },
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp
+                )
             }
         }
 
@@ -1092,24 +1114,23 @@ private fun SettingsPanel(
             shape = MaterialTheme.shapes.extraLarge,
             color = cs.surfaceContainer
         ) {
-            Row(
+            Column(
                 Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        s.angleMode,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.primary
-                    )
-                    Text(
-                        if (degreeMode) s.degrees else s.radians,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant
-                    )
-                }
-                Switch(checked = degreeMode, onCheckedChange = { onToggleDegree() })
+                Text(
+                    s.angleMode,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                PillSelector(
+                    options = listOf("DEG", "RAD"),
+                    selectedIndex = if (degreeMode) 0 else 1,
+                    onSelect = { idx -> if ((idx == 0) != degreeMode) onToggleDegree() },
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp
+                )
             }
         }
 
@@ -1149,20 +1170,33 @@ private fun SettingsPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
-                        onClick = onCheckUpdates,
-                        enabled = !checking,
-                        shape = RoundedCornerShape(percent = 50)
+                    val checkBg = if (checking) cs.surfaceContainerHighest else cs.primary
+                    val checkFg = if (checking) cs.onSurfaceVariant else cs.onPrimary
+                    MorphButton(
+                        modifier = Modifier.height(44.dp),
+                        containerColor = checkBg,
+                        contentColor = checkFg,
+                        wrapContent = true,
+                        onClick = { if (!checking) onCheckUpdates() }
                     ) {
-                        if (checking) {
-                            CircularProgressIndicator(
-                                Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = cs.onPrimary
+                        Row(
+                            Modifier.padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (checking) {
+                                CircularProgressIndicator(
+                                    Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = checkFg
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                s.checkUpdates,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
                             )
-                            Spacer(Modifier.width(8.dp))
                         }
-                        Text(s.checkUpdates)
                     }
                     if (updateStatus != null) {
                         Text(
@@ -1223,23 +1257,6 @@ private fun SettingsPanel(
     }
 }
 
-@Composable
-private fun LangChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(percent = 50))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(percent = 50),
-        color = if (selected) cs.primary else cs.surfaceContainerHigh,
-        contentColor = if (selected) cs.onPrimary else cs.onSurface
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
 
 @Composable
 private fun MemoryAction(
@@ -1397,4 +1414,7 @@ object ExpressionEvaluator {
         }
     }
 }
+
+
+
 

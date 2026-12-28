@@ -1,4 +1,0 @@
-int drawable ic_calculator 0x0
-int navigation nav 0x0
-int string app_name 0x0
-int xml automotive_app_desc 0x0

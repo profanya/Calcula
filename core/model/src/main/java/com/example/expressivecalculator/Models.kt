@@ -3,5 +3,5 @@ package com.example.expressivecalculator
 data class HistoryItem(val expression: String, val result: String)
 
 object AppInfo {
-    const val VERSION = "1.2.0-beta1"
+    const val VERSION = "1.3.0"
 }

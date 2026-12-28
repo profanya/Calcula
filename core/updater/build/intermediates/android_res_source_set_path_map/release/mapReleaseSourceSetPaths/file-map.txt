@@ -1,9 +1,0 @@
-com.example.expressivecalculator.core.updater-pngs-0 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\generated\res\pngs\release
-com.example.expressivecalculator.core.updater-updated_navigation_xml-1 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\generated\updated_navigation_xml\release
-com.example.expressivecalculator.core.updater-mergeReleaseResources-2 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
-com.example.expressivecalculator.core.updater-mergeReleaseResources-3 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
-com.example.expressivecalculator.core.updater-release-4 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\merged_res\release\mergeReleaseResources
-com.example.expressivecalculator.core.updater-release-5 C:\Users\ProFan\ExpressiveCalculator\core\updater\build\intermediates\packaged_res\release\packageReleaseResources
-com.example.expressivecalculator.core.updater-main-6 C:\Users\ProFan\ExpressiveCalculator\core\updater\src\main\res
-com.example.expressivecalculator.core.updater-release-7 C:\Users\ProFan\ExpressiveCalculator\core\updater\src\release\res
-gradleHome-0 D:\gradle-cache
