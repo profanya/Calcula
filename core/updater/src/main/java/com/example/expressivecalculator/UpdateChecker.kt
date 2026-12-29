@@ -22,6 +22,16 @@ object UpdateChecker {
     private const val RAW_BASE = "https://raw.githubusercontent.com/profanya/Calcula"
     private const val API = "https://api.github.com/repos/profanya/Calcula/releases"
 
+    private val ALLOWED_HOSTS = setOf(
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "raw.githubusercontent.com"
+    )
+    private const val MAX_APK_BYTES = 200L * 1024 * 1024
+    private const val MIN_APK_BYTES = 1024L * 1024
+
     fun hasInstallPermission(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ctx.packageManager.canRequestPackageInstalls()
 
@@ -66,7 +76,7 @@ object UpdateChecker {
                 val obj = JSONObject(body)
                 val ver = obj.optString("version").trim()
                 val apk = obj.optString("apk")
-                if (ver.isNotEmpty() && apk.isNotEmpty()) {
+                if (ver.isNotEmpty() && apk.isNotEmpty() && isAllowedUrl(apk)) {
                     return FetchResult(true, Release(ver, apk, obj.optString("notes"), includeBeta), null)
                 }
             }
@@ -96,8 +106,8 @@ object UpdateChecker {
                         val a = assets.getJSONObject(j)
                         val name = a.optString("name")
                         if (name.endsWith(".apk", ignoreCase = true)) {
-                            apk = a.optString("browser_download_url")
-                            break
+                            val url = a.optString("browser_download_url")
+                            if (isAllowedUrl(url)) { apk = url; break }
                         }
                     }
                 }
@@ -112,14 +122,60 @@ object UpdateChecker {
         }
     }
 
+    private fun isAllowedUrl(url: String): Boolean {
+        return try {
+            val uri = Uri.parse(url)
+            if (uri.scheme?.lowercase() != "https") return false
+            val host = uri.host?.lowercase() ?: return false
+            host in ALLOWED_HOSTS
+        } catch (_: Exception) { false }
+    }
+
     fun downloadAndInstall(ctx: Context, apkUrl: String): Boolean {
         return try {
             if (!hasInstallPermission(ctx)) return false
+            if (!isAllowedUrl(apkUrl)) return false
+
             val file = File(ctx.cacheDir, "update.apk")
-            val conn = URL(apkUrl).openConnection() as HttpURLConnection
-            conn.connectTimeout = 15000
-            conn.readTimeout = 30000
-            conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+            if (file.exists()) file.delete()
+
+            var currentUrl = apkUrl
+            var redirects = 0
+            var connected = false
+            while (redirects < 5 && !connected) {
+                if (!isAllowedUrl(currentUrl)) return false
+                val conn = URL(currentUrl).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 15000
+                conn.readTimeout = 30000
+                conn.setRequestProperty("User-Agent", "Calcula")
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val loc = conn.getHeaderField("Location") ?: return false
+                    currentUrl = if (loc.startsWith("http", ignoreCase = true)) loc else URL(URL(currentUrl), loc).toString()
+                    redirects++
+                    conn.disconnect()
+                    continue
+                }
+                if (code !in 200..299) return false
+                var total = 0L
+                conn.inputStream.use { input ->
+                    file.outputStream().use { output ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n <= 0) break
+                            total += n
+                            if (total > MAX_APK_BYTES) { file.delete(); return false }
+                            output.write(buf, 0, n)
+                        }
+                    }
+                }
+                conn.disconnect()
+                if (total < MIN_APK_BYTES) { file.delete(); return false }
+                connected = true
+            }
+            if (!connected || !file.exists()) return false
 
             val installer = ctx.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)

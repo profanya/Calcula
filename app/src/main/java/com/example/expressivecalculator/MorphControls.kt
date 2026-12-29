@@ -1,17 +1,14 @@
 package com.example.expressivecalculator
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -34,66 +31,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
-
-@Composable
-fun MorphPressContainer(
-    modifier: Modifier = Modifier,
-    restCorner: Float = 50f,
-    pressedCorner: Float = 16f,
-    pressedColor: Color,
-    onClick: () -> Unit,
-    content: @Composable BoxScope.() -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scope = rememberCoroutineScope()
-    val corner = remember { Animatable(restCorner) }
-    var pulse by remember { mutableStateOf(false) }
-
-    LaunchedEffect(pressed, pulse) {
-        if (pressed || pulse) {
-            corner.animateTo(pressedCorner, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
-        } else {
-            corner.animateTo(restCorner, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow))
-        }
-    }
-
-    val active = pressed || pulse
-    val bg by animateColorAsState(
-        targetValue = if (active) pressedColor else Color.Transparent,
-        animationSpec = tween(120),
-        label = "pressBg"
-    )
-
-    Box(
-        modifier = modifier
-            .graphicsLayer {
-                shape = RoundedCornerShape(percent = corner.value.roundToInt())
-                clip = true
-            }
-            .background(bg)
-            .clickable(interactionSource = interaction, indication = null) {
-                onClick()
-                val distRest = abs(corner.value - restCorner)
-                val distPressed = abs(corner.value - pressedCorner)
-                if (distRest <= distPressed) {
-                    scope.launch {
-                        pulse = true
-                        delay(90)
-                        pulse = false
-                    }
-                }
-            },
-        contentAlignment = Alignment.Center,
-        content = content
-    )
-}
 
 @Composable
 fun PillSelector(
@@ -115,20 +57,31 @@ fun PillSelector(
     var dragging by remember { mutableStateOf(false) }
     var settling by remember { mutableStateOf(false) }
     var settleJob by remember { mutableStateOf<Job?>(null) }
+    var pressed by remember { mutableStateOf(false) }
     val velocityTracker = remember { VelocityTracker() }
     val pillShape = remember { RoundedCornerShape(percent = 50) }
     val currentOnSelect by rememberUpdatedState(onSelect)
 
     LaunchedEffect(safeSelected) {
-        if (!dragging && !settling) {
-            pillFraction.floatValue = safeSelected.toFloat()
-        }
+        if (!dragging && !settling) pillFraction.floatValue = safeSelected.toFloat()
     }
 
     val dragVisual by remember {
         derivedStateOf { pillFraction.floatValue.roundToInt().coerceIn(0, lastIndex) }
     }
     val activeIndex = if (dragging) dragVisual else safeSelected
+
+    val pillScale by animateFloatAsState(
+        targetValue = if (pressed || dragging || settling) 1.06f else 1f,
+        animationSpec = spring(0.82f, Spring.StiffnessMediumLow),
+        label = "pillSelScale"
+    )
+
+    val inverted = pressed || dragging || settling
+    val panelColor = if (inverted) cs.primary else cs.surfaceContainerHigh
+    val pillColor = if (inverted) cs.onPrimaryContainer else cs.primaryContainer
+    val activeTint = if (inverted) cs.onPrimary else cs.onPrimaryContainer
+    val inactiveTint = if (inverted) cs.onPrimary.copy(alpha = 0.72f) else cs.outline
 
     fun settleTo(idx: Int) {
         settleJob?.cancel()
@@ -148,13 +101,14 @@ fun PillSelector(
     Surface(
         modifier = modifier.height(height),
         shape = pillShape,
-        color = cs.surfaceContainerHigh,
+        color = panelColor,
         tonalElevation = 1.dp
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val panelPadding = 6.dp
-            val itemWidth = ((maxWidth - panelPadding * 2) / options.size).coerceAtLeast(1.dp)
-            val stepPx = with(density) { itemWidth.toPx() }
+            val gap = 4.dp
+            val itemWidth = ((maxWidth - panelPadding * 2 - gap * (options.size - 1)) / options.size).coerceAtLeast(1.dp)
+            val stepPx = with(density) { (itemWidth + gap).toPx() }
 
             Box(
                 Modifier
@@ -163,47 +117,53 @@ fun PillSelector(
                     .pointerInput(options.size, stepPx) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            val startX = down.position.x
-                            val startFraction = pillFraction.floatValue
-                            var rawDx = 0f
-                            var started = false
-                            velocityTracker.resetTracking()
-                            velocityTracker.addPosition(down.uptimeMillis, down.position)
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) break
-                                rawDx = change.position.x - startX
-                                if (!started && abs(rawDx) > viewConfiguration.touchSlop) {
-                                    started = true
-                                    settleJob?.cancel()
-                                    settling = false
-                                    dragging = true
+                            pressed = true
+                            try {
+                                val startX = down.position.x
+                                val startFraction = pillFraction.floatValue
+                                var rawDx = 0f
+                                var started = false
+                                velocityTracker.resetTracking()
+                                velocityTracker.addPosition(down.uptimeMillis, down.position)
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) break
+                                    rawDx = change.position.x - startX
+                                    if (!started && abs(rawDx) > viewConfiguration.touchSlop) {
+                                        started = true
+                                        settleJob?.cancel()
+                                        settling = false
+                                        dragging = true
+                                    }
+                                    if (started) {
+                                        change.consume()
+                                        velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                        val slop = viewConfiguration.touchSlop
+                                        val adjusted = rawDx - (if (rawDx > 0f) slop else -slop)
+                                        pillFraction.floatValue =
+                                            (startFraction + adjusted / stepPx).coerceIn(0f, lastIndex.toFloat())
+                                    }
                                 }
                                 if (started) {
-                                    change.consume()
-                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
-                                    val slop = viewConfiguration.touchSlop
-                                    val adjusted = rawDx - (if (rawDx > 0f) slop else -slop)
-                                    pillFraction.floatValue =
-                                        (startFraction + adjusted / stepPx).coerceIn(0f, lastIndex.toFloat())
+                                    val velocity = velocityTracker.calculateVelocity().x
+                                    val currentFraction = pillFraction.floatValue
+                                    val targetIdx = when {
+                                        velocity > 900f -> floor(currentFraction).toInt() + 1
+                                        velocity < -900f -> ceil(currentFraction).toInt() - 1
+                                        else -> currentFraction.roundToInt()
+                                    }.coerceIn(0, lastIndex)
+                                    dragging = false
+                                    if (targetIdx != safeSelected) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    settleTo(targetIdx)
+                                } else {
+                                    dragging = false
                                 }
-                            }
-                            if (started) {
-                                val velocity = velocityTracker.calculateVelocity().x
-                                val currentFraction = pillFraction.floatValue
-                                val targetIdx = when {
-                                    velocity > 900f -> floor(currentFraction).toInt() + 1
-                                    velocity < -900f -> ceil(currentFraction).toInt() - 1
-                                    else -> currentFraction.roundToInt()
-                                }.coerceIn(0, lastIndex)
+                            } finally {
                                 dragging = false
-                                if (targetIdx != safeSelected) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                }
-                                settleTo(targetIdx)
-                            } else {
-                                dragging = false
+                                pressed = false
                             }
                         }
                     }
@@ -214,30 +174,34 @@ fun PillSelector(
                         .fillMaxHeight()
                         .graphicsLayer {
                             translationX = pillFraction.floatValue * stepPx
+                            scaleX = pillScale
+                            scaleY = pillScale
                             shape = pillShape
                             clip = true
                         }
-                        .background(cs.primary)
+                        .background(pillColor)
                 )
 
-                Row(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(gap)
+                ) {
                     options.forEachIndexed { idx, label ->
                         val active = idx == activeIndex
-                        val tint by animateColorAsState(
-                            targetValue = if (active) cs.onPrimary else cs.onSurfaceVariant,
-                            animationSpec = tween(180, easing = FastOutSlowInEasing),
-                            label = "pillSelTint$idx"
-                        )
-                        MorphPressContainer(
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                            pressedColor = if (active) Color.White.copy(alpha = 0.28f) else cs.primary.copy(alpha = 0.28f),
-                            onClick = {
-                                val exact = idx == safeSelected && abs(pillFraction.floatValue - idx) < 0.001f && !settling
-                                if (!exact) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    settleTo(idx)
-                                }
-                            }
+                        val tint = if (active) activeTint else inactiveTint
+                        val interaction = remember { MutableInteractionSource() }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable(interactionSource = interaction, indication = null) {
+                                    val exact = idx == safeSelected && abs(pillFraction.floatValue - idx) < 0.001f && !settling
+                                    if (!exact) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        settleTo(idx)
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 label,

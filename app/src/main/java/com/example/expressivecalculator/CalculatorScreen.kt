@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
@@ -287,6 +288,15 @@ fun CalculatorScreen(
         scope.launch { snackbar.showSnackbar(s.copiedPrefix + result) }
     }
 
+    fun shareResult() {
+        val text = if (expression.isBlank()) result else "$expression = $result"
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, text)
+        }
+        ctx.startActivity(android.content.Intent.createChooser(send, if (lang == "en") "Share" else "Поделиться"))
+    }
+
     fun currentValue(): Double =
         liveEval(expression)?.replace(",", "")?.toDoubleOrNull() ?: if (justEvaluated) ans else 0.0
 
@@ -456,7 +466,7 @@ fun CalculatorScreen(
                             expression = expression,
                             result = result,
                             error = error,
-                            onCopy = { copyResult() }
+                            onCopy = { copyResult() }, onShare = { shareResult() }
                         )
 
                         Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -579,7 +589,7 @@ fun CalculatorScreen(
                     expression = expression,
                     result = result,
                     error = error,
-                    onCopy = { copyResult() },
+                    onCopy = { copyResult() }, onShare = { shareResult() },
                     swipeModifier = everywhereSwipe
                 )
 
@@ -808,6 +818,7 @@ private fun DisplayPanel(
     result: String,
     error: Boolean,
     onCopy: () -> Unit,
+    onShare: () -> Unit,
     swipeModifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
