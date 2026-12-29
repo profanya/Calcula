@@ -77,11 +77,9 @@ fun PillSelector(
         label = "pillSelScale"
     )
 
-    val inverted = pressed || dragging || settling
-    val panelColor = if (inverted) cs.primary else cs.surfaceContainerHigh
-    val pillColor = if (inverted) cs.onPrimaryContainer else cs.primaryContainer
-    val activeTint = if (inverted) cs.onPrimary else cs.onPrimaryContainer
-    val inactiveTint = if (inverted) cs.onPrimary.copy(alpha = 0.72f) else cs.outline
+    val pillColor = cs.primary
+    val activeTint = cs.onPrimary
+    val inactiveTint = cs.onSurfaceVariant
 
     fun settleTo(idx: Int) {
         settleJob?.cancel()
@@ -101,7 +99,7 @@ fun PillSelector(
     Surface(
         modifier = modifier.height(height),
         shape = pillShape,
-        color = panelColor,
+        color = cs.surfaceContainerHigh,
         tonalElevation = 1.dp
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {

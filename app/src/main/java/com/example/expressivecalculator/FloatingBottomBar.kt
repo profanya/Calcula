@@ -94,7 +94,18 @@ fun FloatingBottomBar(
             pagerState?.currentPage?.coerceIn(0, lastIndex) ?: activeIndexFallback.coerceIn(0, lastIndex)
         }
     }
-    val activeIndex = pendingTarget ?: selectedPage
+    val dragIndex by remember {
+        derivedStateOf { dragFraction.roundToInt().coerceIn(0, lastIndex) }
+    }
+    val activeIndex by remember {
+        derivedStateOf {
+            when {
+                barDragging -> dragIndex
+                pendingTarget != null -> pendingTarget!!
+                else -> selectedPage
+            }
+        }
+    }
 
     val pillScale by animateFloatAsState(
         targetValue = if (pressed || barDragging) 1.08f else 1f,
@@ -102,11 +113,9 @@ fun FloatingBottomBar(
         label = "pillScale"
     )
 
-    val inverted = pressed || barDragging
-    val panelColor = if (inverted) cs.primary else cs.surfaceContainerHigh.copy(alpha = 0.96f)
-    val pillColor = if (inverted) cs.onPrimaryContainer else cs.primaryContainer
-    val activeTint = if (inverted) cs.onPrimary else cs.onPrimaryContainer
-    val inactiveTint = if (inverted) cs.onPrimary.copy(alpha = 0.72f) else cs.outline
+    val pillColor = cs.primary
+    val activeTint = cs.onPrimary
+    val inactiveTint = cs.onSurfaceVariant
 
     fun finishDrag(targetIdx: Int) {
         val target = targetIdx.coerceIn(0, lastIndex)
@@ -139,7 +148,7 @@ fun FloatingBottomBar(
         Surface(
             modifier = Modifier.fillMaxWidth().height(panelHeight),
             shape = pillShape,
-            color = panelColor,
+            color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
             shadowElevation = 8.dp,
             tonalElevation = 2.dp
         ) {
@@ -290,7 +299,18 @@ fun FloatingVerticalBar(
             pagerState?.currentPage?.coerceIn(0, lastIndex) ?: activeIndexFallback.coerceIn(0, lastIndex)
         }
     }
-    val activeIndex = pendingTarget ?: selectedPage
+    val dragIndex by remember {
+        derivedStateOf { dragFraction.roundToInt().coerceIn(0, lastIndex) }
+    }
+    val activeIndex by remember {
+        derivedStateOf {
+            when {
+                barDragging -> dragIndex
+                pendingTarget != null -> pendingTarget!!
+                else -> selectedPage
+            }
+        }
+    }
 
     val pillScale by animateFloatAsState(
         targetValue = if (pressed || barDragging) 1.06f else 1f,
@@ -298,11 +318,9 @@ fun FloatingVerticalBar(
         label = "vPillScale"
     )
 
-    val inverted = pressed || barDragging
-    val panelColor = if (inverted) cs.primary else cs.surfaceContainerHigh.copy(alpha = 0.95f)
-    val pillColor = if (inverted) cs.onPrimaryContainer else cs.primaryContainer
-    val activeTint = if (inverted) cs.onPrimary else cs.onPrimaryContainer
-    val inactiveTint = if (inverted) cs.onPrimary.copy(alpha = 0.72f) else cs.outline
+    val pillColor = cs.primary
+    val activeTint = cs.onPrimary
+    val inactiveTint = cs.onSurfaceVariant
 
     fun finishDrag(targetIdx: Int) {
         val target = targetIdx.coerceIn(0, lastIndex)
@@ -331,7 +349,7 @@ fun FloatingVerticalBar(
     Surface(
         modifier = modifier.width(56.dp).height(totalHeight),
         shape = pillShape,
-        color = panelColor,
+        color = cs.surfaceContainerHigh.copy(alpha = 0.95f),
         shadowElevation = 10.dp,
         tonalElevation = 2.dp
     ) {
