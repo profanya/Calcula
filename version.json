@@ -1,5 +1,5 @@
 {
-  "version": "1.5.1",
-  "apk": "https://github.com/profanya/Calcula/releases/download/v1.5.1/calcula-1.5.1-release.apk",
-  "notes": "1.5.1: static dark panel, light pill, dark icons on pill, light outside; drag highlight follows pill"
+  "version": "1.5.1-beta1",
+  "apk": "https://github.com/profanya/Calcula/releases/download/v1.5.1-beta1/calcula-1.5.1-beta1-release.apk",
+  "notes": "Beta 1.5.1-beta1"
 }
