@@ -1,11 +1,13 @@
 package com.example.expressivecalculator
 
 import android.content.Context
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
         val initialPage = intent?.data
             ?.takeIf { it.scheme == "calcula" }
             ?.lastPathSegment
@@ -92,6 +95,7 @@ fun CalculatorApp(initialPage: Int = 0) {
 
     var onboarded by rememberSaveable { mutableStateOf(prefs.getBoolean("onboarded", false)) }
     var lang by rememberSaveable { mutableStateOf(prefs.getString("lang", "ru") ?: "ru") }
+    var designIndex by rememberSaveable { mutableStateOf(prefs.getInt("design_style", 0).coerceIn(0, 1)) }
     var autoUpdate by rememberSaveable { mutableStateOf(prefs.getBoolean("auto_update", true)) }
     var beta by rememberSaveable { mutableStateOf(prefs.getBoolean("beta", false)) }
     var themeIndex by rememberSaveable {
@@ -99,6 +103,7 @@ fun CalculatorApp(initialPage: Int = 0) {
     }
 
     val strings = remember(lang) { if (lang == "en") EnStrings else RuStrings }
+    val design = if (designIndex == 1) DesignStyle.Glass else DesignStyle.Regular
     val hue = APP_THEMES[themeIndex].hue
     val scheme = remember(themeIndex) {
         if (hue < 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -108,18 +113,24 @@ fun CalculatorApp(initialPage: Int = 0) {
         }
     }
 
-    CompositionLocalProvider(LocalStrings provides strings) {
+    CompositionLocalProvider(
+        LocalStrings provides strings,
+        LocalDesignStyle provides design
+    ) {
         MaterialTheme(colorScheme = scheme) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            val content: @Composable () -> Unit = {
                 if (!onboarded) {
                     OnboardingScreen(
                         lang = lang,
                         onLangChange = { lang = it },
+                        designIndex = designIndex,
+                        onDesignChange = { designIndex = it },
                         autoUpdate = autoUpdate,
                         onAutoUpdateChange = { autoUpdate = it },
                         onDone = {
                             prefs.edit()
                                 .putString("lang", lang)
+                                .putInt("design_style", designIndex)
                                 .putBoolean("auto_update", autoUpdate)
                                 .putBoolean("onboarded", true)
                                 .apply()
@@ -151,8 +162,25 @@ fun CalculatorApp(initialPage: Int = 0) {
                         onBetaChange = {
                             beta = it
                             prefs.edit().putBoolean("beta", it).apply()
+                        },
+                        onDesignSelect = {
+                            designIndex = it
+                            prefs.edit().putInt("design_style", it).apply()
                         }
                     )
+                }
+            }
+
+            if (design == DesignStyle.Glass) {
+                Box(Modifier.fillMaxSize()) {
+                    GlassBackground(Modifier.fillMaxSize())
+                    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+                        content()
+                    }
+                }
+            } else {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    content()
                 }
             }
         }

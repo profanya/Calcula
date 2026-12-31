@@ -124,7 +124,8 @@ fun CalculatorScreen(
     autoUpdate: Boolean = true,
     onAutoUpdateChange: (Boolean) -> Unit = {},
     beta: Boolean = false,
-    onBetaChange: (Boolean) -> Unit = {}
+    onBetaChange: (Boolean) -> Unit = {},
+    onDesignSelect: (Int) -> Unit = {}
 ) {
     val s = LocalStrings.current
     val haptic = LocalHapticFeedback.current
@@ -466,20 +467,23 @@ fun CalculatorScreen(
                             expression = expression,
                             result = result,
                             error = error,
-                            onCopy = { copyResult() }, onShare = { shareResult() }
+                            onCopy = { copyResult() },
+                            onShare = { shareResult() }
                         )
 
-                        Box(Modifier.fillMaxWidth().weight(1f)) {
-                            when (page) {
-                                0 -> {
-                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Text(
-                                            s.appName,
-                                            style = MaterialTheme.typography.headlineMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = cs.primary
-                                        )
-                                    }
+                        HorizontalPager(
+                            state = pagerState,
+                            userScrollEnabled = false,
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        ) { p ->
+                            when (p) {
+                                0 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        s.appName,
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = cs.primary
+                                    )
                                 }
                                 1 -> KeypadGrid(functionKeys, cols = 5)
                                 2 -> HistoryPanel(
@@ -521,7 +525,7 @@ fun CalculatorScreen(
                                     onBetaChange = onBetaChange,
                                     checking = checking,
                                     updateStatus = updateStatus,
-                                    onCheckUpdates = { checkUpdates(true) }
+                                    onCheckUpdates = { checkUpdates(true) }, onDesignSelect = onDesignSelect
                                 )
                             }
                         }
@@ -640,7 +644,7 @@ fun CalculatorScreen(
                                 onBetaChange = onBetaChange,
                                 checking = checking,
                                 updateStatus = updateStatus,
-                                onCheckUpdates = { checkUpdates(true) }
+                                onCheckUpdates = { checkUpdates(true) }, onDesignSelect = onDesignSelect
                             )
                         }
                     }
@@ -818,7 +822,7 @@ private fun DisplayPanel(
     result: String,
     error: Boolean,
     onCopy: () -> Unit,
-    onShare: () -> Unit,
+    onShare: () -> Unit = {},
     swipeModifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
@@ -1043,7 +1047,8 @@ private fun SettingsPanel(
     onBetaChange: (Boolean) -> Unit,
     checking: Boolean,
     updateStatus: String?,
-    onCheckUpdates: () -> Unit
+    onCheckUpdates: () -> Unit,
+    onDesignSelect: (Int) -> Unit
 ) {
     val s = LocalStrings.current
     val cs = MaterialTheme.colorScheme
@@ -1051,6 +1056,32 @@ private fun SettingsPanel(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = cs.surfaceContainer
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    s.designTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                PillSelector(
+                    options = listOf(s.designRegular, s.designGlass),
+                    selectedIndex = if (LocalDesignStyle.current == DesignStyle.Glass) 1 else 0,
+                    onSelect = { onDesignSelect(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp
+                )
+                Text(
+                    s.designGlassDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant
+                )
+            }
+        }
         Surface(
             Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,

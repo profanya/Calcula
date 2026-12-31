@@ -6,4 +6,5 @@ object NativeBridge {
     }
 
     external fun version(): String
+    external fun checkGlsl(vertex: String, fragment: String): String
 }

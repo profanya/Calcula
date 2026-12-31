@@ -51,6 +51,8 @@ fun PillSelector(
     val density = LocalDensity.current
     val lastIndex = options.lastIndex
     val scope = rememberCoroutineScope()
+    val design = LocalDesignStyle.current
+    val glass = design == DesignStyle.Glass
 
     val safeSelected = selectedIndex.coerceIn(0, lastIndex)
     val pillFraction = remember { mutableFloatStateOf(safeSelected.toFloat()) }
@@ -96,10 +98,14 @@ fun PillSelector(
         }
     }
 
+    val panelMod = modifier
+        .height(height)
+        .then(if (glass) Modifier.liquidGlass(pillShape, 1f) else Modifier)
+
     Surface(
-        modifier = modifier.height(height),
+        modifier = panelMod,
         shape = pillShape,
-        color = cs.surfaceContainerHigh,
+        color = if (glass) Color.Transparent else cs.surfaceContainerHigh,
         tonalElevation = 1.dp
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -175,9 +181,12 @@ fun PillSelector(
                             scaleX = pillScale
                             scaleY = pillScale
                             shape = pillShape
-                            clip = true
+                            clip = !glass
                         }
-                        .background(pillColor)
+                        .then(
+                            if (glass) Modifier.liquidGlassPill(pillShape, pillColor)
+                            else Modifier.background(pillColor)
+                        )
                 )
 
                 Row(

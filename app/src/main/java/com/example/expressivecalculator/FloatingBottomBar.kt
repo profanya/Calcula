@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -70,6 +69,8 @@ fun FloatingBottomBar(
     val currentOnSelect by rememberUpdatedState(onSelect)
     val velocityTracker = remember { VelocityTracker() }
     val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val design = LocalDesignStyle.current
+    val glass = design == DesignStyle.Glass
 
     val initialFraction = (pagerState?.currentPage ?: activeIndexFallback).toFloat()
     var dragFraction by remember { mutableFloatStateOf(initialFraction) }
@@ -83,7 +84,7 @@ fun FloatingBottomBar(
 
     LaunchedEffect(pagerPage, pagerScrolling, pendingTarget) {
         val target = pendingTarget
-        if (target != null && pagerState != null && !pagerScrolling && pagerPage == target) {
+        if (!barDragging && target != null && pagerState != null && !pagerScrolling && pagerPage == target) {
             dragFraction = target.toFloat()
             pendingTarget = null
         }
@@ -126,10 +127,8 @@ fun FloatingBottomBar(
             anim.animateTo(target.toFloat(), spring(0.82f, Spring.StiffnessMediumLow)) { dragFraction = value }
             val ps = currentPager
             if (ps != null) {
-                withTimeoutOrNull(700) {
-                    snapshotFlow { ps.currentPage to ps.isScrollInProgress }
-                        .first { (page, scrolling) -> !scrolling && page == target }
-                }
+                snapshotFlow { ps.currentPage to ps.isScrollInProgress }
+                    .first { (page, scrolling) -> !scrolling && page == target }
             }
             dragFraction = target.toFloat()
             pendingTarget = null
@@ -141,15 +140,20 @@ fun FloatingBottomBar(
     val itemGap = 4.dp
     val panelHeight = itemHeight + panelPadding * 2
 
+    val panelMod = Modifier
+        .fillMaxWidth()
+        .height(panelHeight)
+        .then(if (glass) Modifier.liquidGlass(pillShape, 1f) else Modifier)
+
     Box(
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth().height(panelHeight),
+            modifier = panelMod,
             shape = pillShape,
-            color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
-            shadowElevation = 8.dp,
+            color = if (glass) Color.Transparent else cs.surfaceContainerHigh.copy(alpha = 0.96f),
+            shadowElevation = if (glass) 0.dp else 8.dp,
             tonalElevation = 2.dp
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -225,9 +229,12 @@ fun FloatingBottomBar(
                                 scaleX = pillScale
                                 scaleY = pillScale
                                 shape = pillShape
-                                clip = true
+                                clip = !glass
                             }
-                            .background(pillColor)
+                            .then(
+                                if (glass) Modifier.liquidGlassPill(pillShape, pillColor)
+                                else Modifier.background(pillColor)
+                            )
                     )
 
                     Row(
@@ -275,6 +282,8 @@ fun FloatingVerticalBar(
     val currentOnSelect by rememberUpdatedState(onSelect)
     val velocityTracker = remember { VelocityTracker() }
     val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val design = LocalDesignStyle.current
+    val glass = design == DesignStyle.Glass
 
     val initialFraction = (pagerState?.currentPage ?: activeIndexFallback).toFloat()
     var dragFraction by remember { mutableFloatStateOf(initialFraction) }
@@ -288,7 +297,7 @@ fun FloatingVerticalBar(
 
     LaunchedEffect(pagerPage, pagerScrolling, pendingTarget) {
         val target = pendingTarget
-        if (target != null && pagerState != null && !pagerScrolling && pagerPage == target) {
+        if (!barDragging && target != null && pagerState != null && !pagerScrolling && pagerPage == target) {
             dragFraction = target.toFloat()
             pendingTarget = null
         }
@@ -331,10 +340,8 @@ fun FloatingVerticalBar(
             anim.animateTo(target.toFloat(), spring(0.82f, Spring.StiffnessMediumLow)) { dragFraction = value }
             val ps = currentPager
             if (ps != null) {
-                withTimeoutOrNull(700) {
-                    snapshotFlow { ps.currentPage to ps.isScrollInProgress }
-                        .first { (page, scrolling) -> !scrolling && page == target }
-                }
+                snapshotFlow { ps.currentPage to ps.isScrollInProgress }
+                    .first { (page, scrolling) -> !scrolling && page == target }
             }
             dragFraction = target.toFloat()
             pendingTarget = null
@@ -346,11 +353,16 @@ fun FloatingVerticalBar(
     val itemGap = 4.dp
     val totalHeight = itemSize * items.size + itemGap * (items.size - 1) + panelPadding * 2
 
+    val panelMod = Modifier
+        .width(56.dp)
+        .height(totalHeight)
+        .then(if (glass) Modifier.liquidGlass(pillShape, 1f) else Modifier)
+
     Surface(
-        modifier = modifier.width(56.dp).height(totalHeight),
+        modifier = panelMod,
         shape = pillShape,
-        color = cs.surfaceContainerHigh.copy(alpha = 0.95f),
-        shadowElevation = 10.dp,
+        color = if (glass) Color.Transparent else cs.surfaceContainerHigh.copy(alpha = 0.95f),
+        shadowElevation = if (glass) 0.dp else 10.dp,
         tonalElevation = 2.dp
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -425,9 +437,12 @@ fun FloatingVerticalBar(
                             scaleX = pillScale
                             scaleY = pillScale
                             shape = pillShape
-                            clip = true
+                            clip = !glass
                         }
-                        .background(pillColor)
+                        .then(
+                            if (glass) Modifier.liquidGlassPill(pillShape, pillColor)
+                            else Modifier.background(pillColor)
+                        )
                 )
 
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(itemGap)) {

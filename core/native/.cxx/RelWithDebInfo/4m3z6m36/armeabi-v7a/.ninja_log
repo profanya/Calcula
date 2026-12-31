@@ -1,4 +1,5 @@
 # ninja log v5
 0	489	8199756392060803	CMakeFiles/calc.dir/native-lib.cpp.o	7cedd43ecd5cd4bb
-495	2339	8199756405209238	C:/Users/ProFan/ExpressiveCalculator/core/native/build/intermediates/cxx/RelWithDebInfo/4m3z6m36/obj/armeabi-v7a/libcalc.so	78eb301ba987aacf
 3	915	8202569032604784	C:/Users/ProFan/ExpressiveCalculator/core/native/build/intermediates/cxx/RelWithDebInfo/4m3z6m36/obj/armeabi-v7a/libcalc.so	78eb301ba987aacf
+2	1522	8204344651726874	CMakeFiles/calc.dir/native-lib.cpp.o	7cedd43ecd5cd4bb
+1531	1743	8204344653942519	C:/Users/ProFan/ExpressiveCalculator/core/native/build/intermediates/cxx/RelWithDebInfo/4m3z6m36/obj/armeabi-v7a/libcalc.so	f5e94649d6a75553

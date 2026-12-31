@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 fun OnboardingScreen(
     lang: String,
     onLangChange: (String) -> Unit,
+    designIndex: Int,
+    onDesignChange: (Int) -> Unit,
     autoUpdate: Boolean,
     onAutoUpdateChange: (Boolean) -> Unit,
     onDone: () -> Unit
@@ -61,6 +63,31 @@ fun OnboardingScreen(
                     selectedIndex = if (lang == "en") 1 else 0,
                     onSelect = { idx -> onLangChange(if (idx == 1) "en" else "ru") },
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = cs.surfaceContainer) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    s.designTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.primary
+                )
+                PillSelector(
+                    options = listOf(s.designRegular, s.designGlass),
+                    selectedIndex = designIndex.coerceIn(0, 1),
+                    onSelect = { idx -> onDesignChange(idx) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    s.designGlassDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant
                 )
             }
         }
